@@ -228,6 +228,9 @@ button{color:var(--tx)}
 #msgs>.msg{flex:none}
 .mb{min-width:0;flex:1}
 .mimg{flex:none;width:auto;height:auto;object-fit:contain}
+.lbw{display:grid;gap:14px;justify-items:center}
+.dl{font-size:12px;color:var(--ac2);text-decoration:none;width:fit-content}
+.dl:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -343,7 +346,7 @@ button{color:var(--tx)}
   </div>
 </div></div>
 <div id="kn" class="modal" hidden><div class="card stack"><div id="kt"></div><div class="row2" style="display:flex;gap:10px"><button id="ky">بله</button><button id="kno" class="danger">نه</button></div></div></div>
-<div id="lb" class="modal" hidden><img id="lbi" alt=""></div>
+<div id="lb" class="modal" hidden><div class="lbw"><img id="lbi" alt=""><a id="lbd" class="btn" download="gamecall.jpg">⬇ دانلود عکس</a></div></div>
 <div id="toast" hidden></div>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -798,7 +801,8 @@ function addMsg(m) {
   const h = document.createElement('b'); h.textContent = m.user;
   const t = document.createElement('span'); t.className = 'mt'; t.textContent = m.text;
   b.append(h); if (m.text) b.append(t);
-  if (m.img) { const im = new Image(); im.src = m.img; im.className = 'mimg'; im.onload = () => { const bx = $('#msgs'); bx.scrollTop = bx.scrollHeight; }; im.onclick = () => { $('#lbi').src = m.img; $('#lb').hidden = false; }; b.append(im); }
+  if (m.img) { const im = new Image(); im.src = m.img; im.className = 'mimg'; im.onload = () => { const bx = $('#msgs'); bx.scrollTop = bx.scrollHeight; }; im.onclick = () => { $('#lbi').src = m.img; $('#lbd').href = m.img; $('#lbd').download = 'gamecall-' + m.id + '.jpg'; $('#lb').hidden = false; }; b.append(im);
+    const dl = document.createElement('a'); dl.className = 'dl'; dl.href = m.img; dl.download = 'gamecall-' + m.id + '.jpg'; dl.textContent = '⬇ دانلود'; b.append(dl); }
   if (m.user === me) {
     const x = document.createElement('span'); x.className = 'ma';
     const e = document.createElement('button'); e.textContent = '✏️';
@@ -872,6 +876,7 @@ $('#cfile').onchange = e => {
   shrink(f, async d => { if (!d) return toast('نتوانستم این عکس را کوچک کنم.'); const r = await emit('chat-img', d); if (r.error) toast(r.error); });
 };
 $('#lb').onclick = () => $('#lb').hidden = true;
+$('#lbd').onclick = e => e.stopPropagation();
 
 /* ---------- Boot ---------- */
 if (token && me) { $('#home').hidden = true; start(); } else { show('home'); setMode('login'); }
