@@ -224,6 +224,10 @@ button{color:var(--tx)}
 .mimg{max-width:100%;max-height:220px;border-radius:12px;cursor:zoom-in;display:block;margin-top:4px}
 #lb img{max-width:96vw;max-height:92vh;border-radius:12px}
 .pw{display:flex;gap:8px}.pw input{flex:1}
+#msgs{display:flex;flex-direction:column;align-content:normal;overflow-x:hidden;overflow-y:auto;min-height:0}
+#msgs>.msg{flex:none}
+.mb{min-width:0;flex:1}
+.mimg{flex:none;width:auto;height:auto;object-fit:contain}
 </style>
 </head>
 <body>
@@ -794,7 +798,7 @@ function addMsg(m) {
   const h = document.createElement('b'); h.textContent = m.user;
   const t = document.createElement('span'); t.className = 'mt'; t.textContent = m.text;
   b.append(h); if (m.text) b.append(t);
-  if (m.img) { const im = new Image(); im.src = m.img; im.className = 'mimg'; im.onclick = () => { $('#lbi').src = m.img; $('#lb').hidden = false; }; b.append(im); }
+  if (m.img) { const im = new Image(); im.src = m.img; im.className = 'mimg'; im.onload = () => { const bx = $('#msgs'); bx.scrollTop = bx.scrollHeight; }; im.onclick = () => { $('#lbi').src = m.img; $('#lb').hidden = false; }; b.append(im); }
   if (m.user === me) {
     const x = document.createElement('span'); x.className = 'ma';
     const e = document.createElement('button'); e.textContent = '✏️';
