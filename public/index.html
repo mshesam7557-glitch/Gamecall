@@ -213,6 +213,17 @@ button{color:var(--tx)}
 .tile:fullscreen .fs{top:16px;right:16px;padding:10px 16px;font-size:20px;opacity:1}
 .tile:-webkit-full-screen .fs{top:16px;right:16px;padding:10px 16px;font-size:20px;opacity:1}
 @media(max-width:800px){#chat{bottom:var(--ctlh,80px);height:48dvh;border-radius:20px;border-bottom:1px solid var(--line);box-shadow:0 -6px 30px #000a}}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none;background:#0d0b1d}
+.tile.mcam .vc,.tile.mscr .vs,.tile.pip .vc{opacity:1}
+.tile.pip .vc{inset:auto;left:10px;bottom:10px;width:30%;max-width:240px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:2px solid #ffffff55;box-shadow:0 6px 20px #0008;pointer-events:auto;touch-action:none;cursor:grab;z-index:3}
+.tile.pip .vc:active{cursor:grabbing}
+.nm{z-index:2}
+.nm .sav{width:22px;height:22px;border-radius:50%;overflow:hidden;display:inline-grid;place-items:center;background:var(--panel2);font-size:11px;flex:none}
+.nm .sav img{width:100%;height:100%;object-fit:cover}
+.tile.novid .nm .sav{display:none}
+.mimg{max-width:100%;max-height:220px;border-radius:12px;cursor:zoom-in;display:block;margin-top:4px}
+#lb img{max-width:96vw;max-height:92vh;border-radius:12px}
+.pw{display:flex;gap:8px}.pw input{flex:1}
 </style>
 </head>
 <body>
@@ -277,7 +288,7 @@ button{color:var(--tx)}
     <div class="pill"><button class="ghost" id="rcopy">📋 کپی نام روم</button><button class="danger" id="del" hidden>حذف روم</button></div>
   </div>
   <div class="main"><div class="grid" id="grid"></div>
-  <aside id="chat"><div class="chead"><div class="ch1"><span>چت روم</span><button class="ghost x" id="cx" title="بستن چت">✕</button></div><small>⚠️ پیام‌ها بعد از ۱۵ دقیقه خودکار پاک می‌شوند.</small></div><div id="msgs"></div><div class="cin"><input id="ci" placeholder="پیام..." maxlength="500"><button id="cs">ارسال</button></div></aside></div>
+  <aside id="chat"><div class="chead"><div class="ch1"><span>چت روم</span><button class="ghost x" id="cx" title="بستن چت">✕</button></div><small>⚠️ پیام‌ها بعد از ۱۵ دقیقه خودکار پاک می‌شوند.</small></div><div id="msgs"></div><div class="cin"><button class="ghost" id="cimg" title="ارسال عکس">🖼️</button><input type="file" id="cfile" accept="image/*" hidden><input id="ci" placeholder="پیام..." maxlength="500"><button id="cs">ارسال</button></div></aside></div>
   <div class="ctl">
     <button id="bm" class="on"><i>🎙️</i><span>میکروفون</span></button>
     <button id="bd"><i>🎧</i><span>گوش‌دادن</span></button>
@@ -314,6 +325,13 @@ button{color:var(--tx)}
       <div id="pvs" class="stack"></div>
       <label class="sw" id="askw" hidden><span><b>ورود با اجازه</b><small>کنار دکمه‌ی ورود، «ورود با اجازه» هم نمایش داده می‌شود و درخواست‌ها به تو می‌رسد.</small></span><input type="checkbox" id="ask"></label>
     </section>
+    <section id="rset" class="sc" hidden><div class="scH"><span class="bub">🛠️</span><div><h3>تنظیمات روم</h3><p>فقط صاحب روم این بخش را می‌بیند</p></div></div>
+      <div class="row-s"><div class="rl"><span>رمز روم</span></div>
+        <div class="pw"><input id="rpw" type="password" placeholder="بدون رمز" autocomplete="off"><button class="ghost" id="rpe" title="نمایش یا پنهان‌کردن رمز">👁️</button></div>
+        <button class="ghost" id="rps">ذخیره‌ی رمز</button><small>برای برداشتن رمز، کادر را خالی کن و ذخیره بزن.</small></div>
+      <label class="sw"><span><b>ارسال عکس در چت</b><small>اگر خاموش باشد، هیچ‌کس نمی‌تواند عکس بفرستد.</small></span><input type="checkbox" id="rimg"></label>
+      <div class="row-s"><div class="rl"><span>اخراج‌شده‌ها</span></div><div id="bans" class="stack"></div><small>اخراج‌شده‌ها نمی‌توانند برگردند، مگر اینکه مسدودیتشان را برداری یا درخواست «ورود با اجازه»‌شان را قبول کنی.</small></div>
+    </section>
     <section class="sc"><div class="scH"><span class="bub">🖥️</span><div><h3>اشتراک صفحه</h3><p>کیفیت تصویر برای دوستانت</p></div></div>
       <div class="row-s"><select id="sq"><option value="0">۷۲۰p • ۳۰ فریم (سبک)</option><option value="1">۱۰۸۰p • ۳۰ فریم</option><option value="2">۱۰۸۰p • ۶۰ فریم (سنگین)</option></select><small>کیفیت بالاتر آپلود بیشتری می‌خواهد. اگر بازی یا اینترنتت افت کرد، پایین‌ترش کن.</small></div>
     </section>
@@ -321,6 +339,7 @@ button{color:var(--tx)}
   </div>
 </div></div>
 <div id="kn" class="modal" hidden><div class="card stack"><div id="kt"></div><div class="row2" style="display:flex;gap:10px"><button id="ky">بله</button><button id="kno" class="danger">نه</button></div></div></div>
+<div id="lb" class="modal" hidden><img id="lbi" alt=""></div>
 <div id="toast" hidden></div>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -330,7 +349,7 @@ const ST = () => localStorage.gt ? localStorage : sessionStorage;
 let myAvatar = '', token = localStorage.gt || sessionStorage.gt, me = localStorage.gu || sessionStorage.gu, socket, mode = 'login', rooms = [], cur = null,
     peers = {}, local = new MediaStream(), screen = null, ICE = [], tiles = {}, audioCtxs = [];
 
-let micState = {};
+let micState = {}, scrIds = {};
 const show = n => {
   ['home','auth','lobby','room'].forEach(x => $('#'+x).hidden = x !== n);
   document.body.classList.toggle('inroom', n === 'room'); $('#set').hidden = true;
@@ -382,8 +401,9 @@ async function start() {
   socket.on('connect_error', e => { if (e.message === 'auth') logout(); });
   socket.on('connect', async () => { rooms = await emit('rooms'); draw(); });
   socket.on('rooms', l => { rooms = l; draw(); });
-  socket.on('peer-joined', ({ id, name, avatar, mic }) => { micState[id] = mic !== false; sfx('join'); getPeer(id, name, avatar); });
-  socket.on('state', ({ id, mic }) => { micState[id] = mic; for (const k in tiles) updTile(k); });
+  socket.on('peer-joined', ({ id, name, avatar, mic }) => { micState[id] = mic !== false; scrIds[id] = null; sfx('join'); getPeer(id, name, avatar); });
+  socket.on('state', ({ id, mic, scr }) => { micState[id] = mic; scrIds[id] = scr || null; reclass(id); for (const k in tiles) updTile(k); });
+  socket.on('room-cfg', d => { if (cur) { cur.images = d.images; $('#cimg').hidden = !d.images; } });
   socket.on('peer-left', id => { sfx('leave'); closePeer(id); });
   socket.on('kicked', () => { toast('صاحب روم تو را از روم اخراج کرد.'); sfx('no'); leaveLocal(); });
   socket.on('chat', m => { addMsg(m); if (m.user !== me) { sfx('msg'); if ($('#chat').classList.contains('hide')) { unread++; chBtn(); } } });
@@ -441,11 +461,11 @@ async function join(r, pw) {
   }
   const res = await emit('join', { id: r.id, password: pw });
   if (res.error) return toast(res.error);
-  cur = { id: r.id, owner: res.owner, ask: res.ask };
+  cur = { id: r.id, owner: res.owner, ask: res.ask, images: res.images !== false }; $('#cimg').hidden = !cur.images;
   $('#rt').textContent = res.name; $('#del').hidden = res.owner !== me;
   show('room'); $('#grid').innerHTML = ''; tiles = {}; (res.msgs || []).forEach(addMsg); unread = 0; chBtn(); $('#chat').classList.toggle('hide', innerWidth <= 800); setCtlH();
-  addTile('me-cam', local, me + ' (تو)', true, myAvatar, 'me');
-  res.peers.forEach(p => { micState[p.id] = p.mic !== false; getPeer(p.id, p.name, p.avatar); });
+  mkTile('me', me + ' (تو)', myAvatar, true); setStreams('me', local, null);
+  res.peers.forEach(p => { micState[p.id] = p.mic !== false; scrIds[p.id] = p.scr || null; getPeer(p.id, p.name, p.avatar); });
   syncUI(); sendState();
 }
 function syncUI() {
@@ -458,43 +478,82 @@ function syncUI() {
   $('#rc').textContent = (Object.keys(peers).length + 1) + ' نفر در روم';
   for (const k in tiles) updTile(k);
 }
-function addTile(key, stream, label, mute, avatar, pid) {
-  if (tiles[key]) { tiles[key].v.srcObject = stream; return; }
-  const el = document.createElement('div'); el.className = 'tile';
+function mkTile(pid, label, avatar, mute) {
+  if (tiles[pid]) return tiles[pid];
+  const el = document.createElement('div'); el.className = 'tile novid';
   const av = document.createElement('div'); av.className = 'av'; setAv(av, label, avatar);
-  const v = document.createElement('video'); v.autoplay = true; v.playsInline = true; v.muted = !!mute; v.srcObject = stream;
+  const vs = document.createElement('video'), vc = document.createElement('video');
+  vs.className = 'vs'; vc.className = 'vc';
+  [vs, vc].forEach(v => { v.autoplay = true; v.playsInline = true; v.muted = !!mute; v.onplaying = () => updTile(pid); });
   const nm = document.createElement('div'); nm.className = 'nm';
-  const mic = document.createElement('span'); nm.append(mic, label);
-  el.append(av, v, nm); $('#grid').append(el);
+  const sav = document.createElement('span'); sav.className = 'sav'; setAv(sav, label, avatar);
+  const mic = document.createElement('span'); nm.append(sav, mic, label);
+  el.append(av, vs, vc, nm); $('#grid').append(el);
   const fs = document.createElement('button'); fs.className = 'fs'; fs.textContent = '⛶'; fs.title = 'تمام‌صفحه';
   fs.onclick = () => {
-    const fe = document.fullscreenElement || document.webkitFullscreenElement;
-    if (fe) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     else if (el.requestFullscreen) el.requestFullscreen();
-    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    else if (vc.webkitEnterFullscreen) vc.webkitEnterFullscreen();
   };
-  el.append(fs); el.ondblclick = fs.onclick;
-  if (cur && cur.owner === me && pid && pid !== 'me' && pid !== 'me-screen') {
+  el.append(fs); el.ondblclick = fs.onclick; vc.ondblclick = e => e.stopPropagation();
+  if (cur && cur.owner === me && pid !== 'me') {
     const kb = document.createElement('button'); kb.className = 'kick'; kb.textContent = '✖ اخراج';
     kb.onclick = () => { if (confirm('«' + (peers[pid] ? peers[pid].name : '') + '» از روم اخراج شود؟')) socket.emit('kick', pid); };
     el.append(kb);
   }
-  tiles[key] = { el, v, stream, av, pid, mic };
-  stream.onremovetrack = stream.onaddtrack = () => updTile(key);
-  v.onplaying = () => updTile(key);
-  talkDetect(key, stream);
-  updTile(key);
+  makeDraggable(el, vc);
+  return tiles[pid] = { el, vs, vc, av, mic, pid, mute: !!mute, streams: {} };
 }
-function updTile(key) {
-  const t = tiles[key]; if (!t) return;
+function setStreams(pid, cam, scr) {
+  const t = tiles[pid]; if (!t) return;
+  [['cam', cam, t.vc], ['scr', scr, t.vs]].forEach(([k, st, el]) => {
+    const old = t.streams[k];
+    if ((old && old.id) === (st && st.id)) return;
+    t['g' + k] = null; el.muted = t.mute; el.srcObject = st || null; t.streams[k] = st || null;
+    if (st) st.onaddtrack = () => updTile(pid);
+  });
+  updTile(pid);
+}
+function reclass(pid) {
+  const p = peers[pid]; if (!p) return;
+  const sid = scrIds[pid] || null, all = [...p.all.values()];
+  setStreams(pid, all.find(x => x.id !== sid) || null, sid ? p.all.get(sid) || null : null);
+}
+function updTile(pid) {
+  const t = tiles[pid]; if (!t) return;
   applyVol();
-  const hasVid = t.stream.getVideoTracks().some(x => x.readyState === 'live' && !x.muted);
-  t.el.classList.toggle('audio', !hasVid); t.av.hidden = hasVid;
-  const hasAud = t.stream.getAudioTracks().length > 0 && t.pid !== 'me-screen';
+  const live = x => !!x && x.getVideoTracks().some(y => y.readyState === 'live' && !y.muted);
+  const cam = live(t.streams.cam), scr = live(t.streams.scr);
+  const c = t.el.classList;
+  c.toggle('mscr', scr); c.toggle('mcam', !scr && cam); c.toggle('pip', scr && cam); c.toggle('novid', !scr && !cam);
+  t.av.hidden = scr || cam;
+  if (scr && cam && t.vc.style.left) {
+    t.vc.style.left = Math.max(0, Math.min(parseFloat(t.vc.style.left), t.el.clientWidth - t.vc.offsetWidth)) + 'px';
+    t.vc.style.top = Math.max(0, Math.min(parseFloat(t.vc.style.top), t.el.clientHeight - t.vc.offsetHeight)) + 'px';
+  }
+  const ca = t.streams.cam, hasAud = !!ca && ca.getAudioTracks().length > 0;
+  if (hasAud && t.tdN !== ca.getAudioTracks().length) { t.tdN = ca.getAudioTracks().length; talkDetect(pid, ca); }
   const mt = local.getAudioTracks()[0];
-  const on = t.pid === 'me' ? !!(mt && mt.enabled) : micState[t.pid] !== false;
+  const on = pid === 'me' ? !!(mt && mt.enabled) : micState[pid] !== false;
   t.mic.hidden = !hasAud; t.mic.textContent = on ? '🎙️' : '🔇';
-  t.el.classList.toggle('muted', hasAud && !on);
+  c.toggle('muted', hasAud && !on);
+}
+function makeDraggable(tile, v) {
+  let sx, sy, ox, oy, drag = false;
+  v.addEventListener('pointerdown', e => {
+    if (!tile.classList.contains('pip')) return;
+    drag = true; v.setPointerCapture(e.pointerId);
+    const r = v.getBoundingClientRect(), tr = tile.getBoundingClientRect();
+    ox = r.left - tr.left; oy = r.top - tr.top; sx = e.clientX; sy = e.clientY; e.preventDefault();
+  });
+  v.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const tr = tile.getBoundingClientRect();
+    v.style.left = Math.min(Math.max(0, ox + e.clientX - sx), tr.width - v.offsetWidth) + 'px';
+    v.style.top = Math.min(Math.max(0, oy + e.clientY - sy), tr.height - v.offsetHeight) + 'px';
+    v.style.right = v.style.bottom = 'auto';
+  });
+  v.addEventListener('pointerup', () => drag = false); v.addEventListener('pointercancel', () => drag = false);
 }
 function talkDetect(key, stream) {
   if (!stream.getAudioTracks().length) return;
@@ -504,17 +563,18 @@ function talkDetect(key, stream) {
     const buf = new Uint8Array(an.frequencyBinCount); audioCtxs.push(ctx);
     const iv = setInterval(() => {
       const t = tiles[key]; if (!t) return clearInterval(iv);
-      an.getByteFrequencyData(buf); t.el.classList.toggle('talk', buf.reduce((a, b) => a + b, 0) / buf.length > 14);
+      an.getByteFrequencyData(buf); t.el.classList.toggle('talk', buf.reduce((x, y) => x + y, 0) / buf.length > 14);
     }, 200);
   } catch {}
 }
-function dropTile(key) { const t = tiles[key]; if (t) { t.el.remove(); delete tiles[key]; } }
+function dropTile(pid) { const t = tiles[pid]; if (t) { t.el.remove(); delete tiles[pid]; } }
 
 /* ---------- WebRTC (perfect negotiation) ---------- */
 function getPeer(id, name, avatar) {
   if (peers[id]) return peers[id];
   const pc = new RTCPeerConnection({ iceServers: ICE });
-  const p = peers[id] = { pc, name, avatar, making: false, ignore: false, polite: socket.id < id, keys: new Set() };
+  const p = peers[id] = { pc, name, avatar, making: false, ignore: false, polite: socket.id < id, all: new Map() };
+  mkTile(id, name, avatar, false);
   local.getTracks().forEach(t => pc.addTrack(t, local));
   if (screen) screen.getTracks().forEach(t => pc.addTrack(t, screen));
   pc.onicecandidate = e => e.candidate && socket.emit('signal', { to: id, data: { candidate: e.candidate } });
@@ -523,11 +583,11 @@ function getPeer(id, name, avatar) {
     catch (e) { console.error(e); } finally { p.making = false; }
   };
   pc.ontrack = e => {
-    const s = e.streams[0]; if (!s) return;
-    const key = id + ':' + s.id; p.keys.add(key);
-    addTile(key, s, name + (p.keys.size > 1 && s.getVideoTracks().length && s.getAudioTracks().length === 0 ? ' (صفحه)' : ''), false, p.avatar, id);
-    s.onremovetrack = () => { if (!s.getTracks().length) { dropTile(key); p.keys.delete(key); } else updTile(key); };
-    e.track.onmute = () => updTile(key); e.track.onunmute = () => updTile(key);
+    const st = e.streams[0]; if (!st) return;
+    p.all.set(st.id, st);
+    st.onremovetrack = () => { if (!st.getTracks().length) { p.all.delete(st.id); reclass(id); } else updTile(id); };
+    e.track.onmute = e.track.onunmute = () => updTile(id);
+    reclass(id);
   };
   pc.oniceconnectionstatechange = () => { if (pc.iceConnectionState === 'failed') pc.restartIce(); };
   syncUI(); return p;
@@ -549,13 +609,13 @@ async function onSignal({ from, data }) {
 }
 function closePeer(id) {
   const p = peers[id]; if (!p) return;
-  p.pc.close(); p.keys.forEach(dropTile); delete peers[id]; delete micState[id]; syncUI();
+  p.pc.close(); dropTile(id); delete peers[id]; delete micState[id]; delete scrIds[id]; syncUI();
 }
 function addToAll(track, stream) { Object.values(peers).forEach(p => p.pc.addTrack(track, stream)); }
 function removeFromAll(track) { Object.values(peers).forEach(p => { const s = p.pc.getSenders().find(x => x.track === track); if (s) p.pc.removeTrack(s); }); }
 
 /* ---------- Controls ---------- */
-function sendState() { if (!cur) return; const t = local.getAudioTracks()[0]; socket.emit('state', { mic: !!(t && t.enabled) }); }
+function sendState() { if (!cur) return; const t = local.getAudioTracks()[0]; socket.emit('state', { mic: !!(t && t.enabled), scr: screen ? screen.id : null }); }
 $('#bm').onclick = () => { const t = local.getAudioTracks()[0]; if (t) t.enabled = !t.enabled; else toast('میکروفون در دسترس نیست.'); syncUI(); sendState(); sfx(t && t.enabled ? 'unmute' : 'mute'); };
 $('#bc').onclick = async () => {
   const old = local.getVideoTracks()[0];
@@ -575,12 +635,12 @@ $('#bs').onclick = async () => {
   } catch { return; }
   screen.getTracks().forEach(t => addToAll(t, screen));
   screen.getVideoTracks()[0].onended = stopScreen;
-  addTile('me-screen', screen, 'صفحه تو', true, '', 'me-screen'); syncUI();
+  setStreams('me', local, screen); syncUI(); sendState();
 };
 function stopScreen() {
   if (!screen) return;
   screen.getTracks().forEach(t => { removeFromAll(t); t.stop(); });
-  screen = null; dropTile('me-screen'); syncUI();
+  screen = null; setStreams('me', local, null); syncUI(); sendState();
 }
 function leaveLocal() {
   stopScreen();
@@ -669,27 +729,30 @@ const setBtn = (id, i, t) => { $(id).innerHTML = '<i>' + i + '</i><span>' + t + 
 const chBtn = () => setBtn('#bch', '💬', 'چت' + (unread ? ' (' + unread + ')' : ''));
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 let localRaw;
-function routeAudio(t) {
+function routeAudio(t, k) {
   if (IOS) return;
   try {
     actx = actx || new AudioContext();
     const g = actx.createGain();
     const c = actx.createDynamicsCompressor(); c.threshold.value = -24; c.knee.value = 20; c.ratio.value = 6; c.attack.value = .003; c.release.value = .2;
-    actx.createMediaStreamSource(new MediaStream(t.stream.getAudioTracks())).connect(g).connect(c).connect(actx.destination);
-    t.gain = g; t.v.muted = true;
+    actx.createMediaStreamSource(new MediaStream(t.streams[k].getAudioTracks())).connect(g).connect(c).connect(actx.destination);
+    t['g' + k] = g; (k === 'cam' ? t.vc : t.vs).muted = true;
   } catch {}
 }
 function applyVol() {
-  for (const k in tiles) {
-    const t = tiles[k], p = peers[t.pid]; if (!p) continue;
-    if (!t.gain && t.stream.getAudioTracks().length) routeAudio(t);
+  for (const key in tiles) {
+    const t = tiles[key], p = peers[t.pid]; if (!p) continue;
     const v = deaf ? 0 : CFG.voice / 100 * (PV[p.name] ?? 100) / 100;
-    if (t.gain) t.gain.gain.value = v; else t.v.volume = Math.min(1, v);
+    for (const k of ['cam', 'scr']) {
+      const st = t.streams[k]; if (!st || !st.getAudioTracks().length) continue;
+      if (!t['g' + k]) routeAudio(t, k);
+      if (t['g' + k]) t['g' + k].gain.value = v; else (k === 'cam' ? t.vc : t.vs).volume = Math.min(1, v);
+    }
   }
 }
 document.addEventListener('click', () => { if (actx && actx.state === 'suspended') actx.resume(); });
 function buildPV() {
-  $('#inroom').hidden = !cur; if (!cur) return;
+  $('#inroom').hidden = !cur; $('#rset').hidden = !(cur && cur.owner === me); if (!cur) return;
   $('#askw').hidden = cur.owner !== me; $('#ask').checked = !!cur.ask;
   const box = $('#pvs'); box.innerHTML = '';
   Object.values(peers).forEach(p => {
@@ -703,7 +766,7 @@ function buildPV() {
   if (!box.children.length) box.textContent = 'هنوز کسی در روم نیست.';
 }
 const lab = () => { $('#svv').textContent = CFG.voice + '٪'; $('#sav').textContent = CFG.amb + '٪'; };
-document.querySelectorAll('.gearbtn').forEach(b => b.onclick = () => { lab(); $('#set').hidden = false; buildPV(); document.querySelectorAll('#set input[type=range]').forEach(paintRange); });
+document.querySelectorAll('.gearbtn').forEach(b => b.onclick = () => { lab(); $('#set').hidden = false; buildPV(); document.querySelectorAll('#set input[type=range]').forEach(paintRange); if (cur && cur.owner === me) loadRset(); });
 $('#sc').onclick = () => $('#set').hidden = true;
 $('#set').onclick = e => { if (e.target.id === 'set') e.target.hidden = true; };
 $('#sv').value = CFG.voice; $('#sa').value = CFG.amb; $('#sr').checked = CFG.raw; lab();
@@ -727,14 +790,15 @@ function addMsg(m) {
   const b = document.createElement('div'); b.className = 'mb';
   const h = document.createElement('b'); h.textContent = m.user;
   const t = document.createElement('span'); t.className = 'mt'; t.textContent = m.text;
-  b.append(h, t);
+  b.append(h); if (m.text) b.append(t);
+  if (m.img) { const im = new Image(); im.src = m.img; im.className = 'mimg'; im.onclick = () => { $('#lbi').src = m.img; $('#lb').hidden = false; }; b.append(im); }
   if (m.user === me) {
     const x = document.createElement('span'); x.className = 'ma';
     const e = document.createElement('button'); e.textContent = '✏️';
     e.onclick = () => { const v = prompt('ویرایش پیام', t.textContent); if (v && v.trim()) socket.emit('chat-edit', { id: m.id, text: v }); };
     const r = document.createElement('button'); r.textContent = '🗑️';
     r.onclick = () => { if (confirm('این پیام حذف شود؟')) socket.emit('chat-del', m.id); };
-    x.append(e, r); b.append(x);
+    if (!m.img) x.append(e); x.append(r); b.append(x);
   }
   d.append(a, b); const box = $('#msgs'); box.append(d); box.scrollTop = box.scrollHeight;
 }
@@ -766,6 +830,41 @@ const toAuth = m => { show('auth'); setMode(m); scrollTo(0, 0); };
 $('#hl').onclick = $('#hl2').onclick = () => toAuth('login');
 $('#hr').onclick = $('#hr2').onclick = $('#hr3').onclick = () => toAuth('register');
 $('#back').onclick = () => show('home');
+
+async function loadRset() {
+  const r = await emit('room-get'); if (r.error) return;
+  $('#rpw').value = r.pass; $('#rpw').type = 'password'; $('#rimg').checked = r.images;
+  const box = $('#bans'); box.innerHTML = '';
+  r.banned.forEach(u => {
+    const d = document.createElement('div'), n = document.createElement('span'), b = document.createElement('button');
+    d.className = 'rl'; n.textContent = '🚫 ' + u; b.className = 'ghost'; b.textContent = 'رفع مسدودی';
+    b.onclick = async () => { await emit('unban', u); toast('«' + u + '» می‌تواند دوباره وارد شود.'); loadRset(); };
+    d.append(n, b); box.append(d);
+  });
+  if (!r.banned.length) box.textContent = 'کسی اخراج نشده است.';
+}
+$('#rpe').onclick = () => { const i = $('#rpw'); i.type = i.type === 'password' ? 'text' : 'password'; };
+$('#rps').onclick = async () => { const r = await emit('room-set', { pass: $('#rpw').value }); toast(r.error || ($('#rpw').value ? 'رمز روم ذخیره شد.' : 'رمز روم برداشته شد.')); };
+$('#rimg').onchange = () => emit('room-set', { images: $('#rimg').checked });
+function shrink(file, cb) {
+  const img = new Image();
+  img.onload = () => {
+    for (const [mx, q] of [[900, .72], [700, .6], [500, .5]]) {
+      const k = Math.min(1, mx / Math.max(img.width, img.height)), c = document.createElement('canvas'), x = c.getContext('2d');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const d = c.toDataURL('image/jpeg', q); if (d.length < 250000) return cb(d);
+    }
+    cb(null);
+  };
+  img.onerror = () => cb(null); img.src = URL.createObjectURL(file);
+}
+$('#cimg').onclick = () => $('#cfile').click();
+$('#cfile').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  shrink(f, async d => { if (!d) return toast('نتوانستم این عکس را کوچک کنم.'); const r = await emit('chat-img', d); if (r.error) toast(r.error); });
+};
+$('#lb').onclick = () => $('#lb').hidden = true;
 
 /* ---------- Boot ---------- */
 if (token && me) { $('#home').hidden = true; start(); } else { show('home'); setMode('login'); }
