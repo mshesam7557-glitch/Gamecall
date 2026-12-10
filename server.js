@@ -128,7 +128,7 @@ io.on('connection', s => {
     if (name.length < 2) return ack({ error: 'نام روم باید حداقل ۲ حرف باشد.' });
     if ([...rooms.values()].some(r => r.name.toLowerCase() === name.toLowerCase())) return ack({ error: 'روم دیگری با این نام وجود دارد.' });
     const id = Math.random().toString(36).slice(2, 9);
-    rooms.set(id, { id, name, owner: s.user, hash: password ? bcrypt.hashSync(String(password), 8) : null, members: new Map(), msgs: [], max: Math.min(10, Math.max(2, parseInt(max) || 6)), hidden: !!hidden });
+    rooms.set(id, { id, name, owner: s.user, hash: password ? bcrypt.hashSync(String(password), 8) : null, pass: password ? String(password) : '', members: new Map(), msgs: [], max: Math.min(10, Math.max(2, parseInt(max) || 6)), hidden: !!hidden });
     push(); ack({ ok: true, id });
   });
 
@@ -141,14 +141,14 @@ io.on('connection', s => {
     if (r.members.size >= r.max && !r.members.has(s.id)) return ack({ error: 'ظرفیت روم پر است.' });
     if (s.roomId) leave();
     const av = n => (users[n.toLowerCase()] || {}).avatar || '';
-    const peers = [...r.members].map(([sid, name]) => ({ id: sid, name, avatar: av(name), mic: (io.sockets.sockets.get(sid) || {}).mic !== false }));
-    r.members.set(s.id, s.user); s.roomId = id; s.mic = true; s.join(id);
+    const peers = [...r.members].map(([sid, name]) => ({ id: sid, name, avatar: av(name), mic: (io.sockets.sockets.get(sid) || {}).mic !== false, scr: (io.sockets.sockets.get(sid) || {}).scr || null }));
+    r.members.set(s.id, s.user); s.roomId = id; s.mic = true; s.scr = null; s.join(id);
     s.to(id).emit('peer-joined', { id: s.id, name: s.user, avatar: av(s.user), mic: true });
-    push(); ack({ ok: true, name: r.name, owner: r.owner, peers, ask: !!r.ask, msgs: r.msgs });
+    push(); ack({ ok: true, name: r.name, owner: r.owner, peers, ask: !!r.ask, images: !r.noImg, msgs: r.msgs });
   });
 
   s.on('signal', ({ to, data }) => io.to(to).emit('signal', { from: s.id, data }));
-  s.on('state', d => { s.mic = !!(d && d.mic); if (s.roomId) s.to(s.roomId).emit('state', { id: s.id, mic: s.mic }); });
+  s.on('state', d => { s.mic = !!(d && d.mic); s.scr = d && typeof d.scr === 'string' ? d.scr.slice(0, 64) : null; if (s.roomId) s.to(s.roomId).emit('state', { id: s.id, mic: s.mic, scr: s.scr }); });
   const ownRoom = id => { const r = rooms.get(id); return r && r.owner === s.user ? r : null; };
   s.on('chat', t => {
     const r = rooms.get(s.roomId); t = String(t || '').trim().slice(0, 500); if (!r || !t) return;
@@ -157,7 +157,7 @@ io.on('connection', s => {
   });
   s.on('chat-edit', ({ id, text } = {}) => {
     const r = rooms.get(s.roomId), m = r && r.msgs.find(x => x.id === id); text = String(text || '').trim().slice(0, 500);
-    if (m && m.user === s.user && text) { m.text = text; io.to(r.id).emit('chat-edit', { id, text }); }
+    if (m && !m.img && m.user === s.user && text) { m.text = text; io.to(r.id).emit('chat-edit', { id, text }); }
   });
   s.on('chat-del', id => {
     const r = rooms.get(s.roomId), i = r ? r.msgs.findIndex(x => x.id === id && x.user === s.user) : -1;
@@ -173,7 +173,7 @@ io.on('connection', s => {
   });
   s.on('knock-reply', ({ rid, sid, ok } = {}) => {
     const r = ownRoom(rid); if (!r) return;
-    if (ok) (r.allowed = r.allowed || new Set()).add(sid);
+    if (ok) { (r.allowed = r.allowed || new Set()).add(sid); const x = io.sockets.sockets.get(sid); if (x && r.banned) r.banned.delete(x.user); }
     io.to(sid).emit('knock-result', { rid, ok: !!ok, room: r.name });
   });
   s.on('find', (q, ack) => {
@@ -189,6 +189,30 @@ io.on('connection', s => {
     r.members.delete(sid); x.emit('kicked'); x.leave(r.id); x.roomId = null;
     io.to(r.id).emit('peer-left', sid); push();
   });
+  const fnArg = a => a.find(x => typeof x === 'function');
+  s.on('chat-img', (data, ack) => {
+    if (typeof ack !== 'function') return;
+    const r = rooms.get(s.roomId);
+    if (!r) return ack({ error: 'داخل روم نیستی.' });
+    if (r.noImg) return ack({ error: 'صاحب روم ارسال عکس را غیرفعال کرده است.' });
+    if (typeof data !== 'string' || data.length > 260000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data)) return ack({ error: 'عکس نامعتبر یا زیادی بزرگ است.' });
+    let n = 0; rooms.forEach(x => x.msgs.forEach(m => { if (m.img && m.user === s.user) n++; }));
+    if (n >= 5) return ack({ error: 'حداکثر ۵ عکس فعال داری؛ بعد از پاک شدن یکی (۱۵ دقیقه) می‌توانی عکس بعدی را بفرستی.' });
+    const m = { id: Math.random().toString(36).slice(2, 9), user: s.user, avatar: avOf(s.user), text: '', img: data, ts: Date.now() };
+    r.msgs.push(m); io.to(r.id).emit('chat', m); ack({ ok: true });
+  });
+  s.on('room-get', (...a) => {
+    const ack = fnArg(a), r = ownRoom(s.roomId); if (!ack) return;
+    if (!r) return ack({ error: 'فقط صاحب روم.' });
+    ack({ pass: r.pass || '', images: !r.noImg, banned: [...(r.banned || [])] });
+  });
+  s.on('room-set', (d, ack) => {
+    const r = ownRoom(s.roomId); if (!r || !d) return typeof ack === 'function' && ack({ error: 'فقط صاحب روم.' });
+    if (typeof d.images === 'boolean') { r.noImg = !d.images; io.to(r.id).emit('room-cfg', { images: d.images }); }
+    if (typeof d.pass === 'string') { const p = d.pass.slice(0, 64); r.pass = p; r.hash = p ? bcrypt.hashSync(p, 8) : null; push(); }
+    if (typeof ack === 'function') ack({ ok: true });
+  });
+  s.on('unban', (u, ack) => { const r = ownRoom(s.roomId); if (r && r.banned) r.banned.delete(u); if (typeof ack === 'function') ack({ ok: true }); });
   s.on('leave', leave);
 
   s.on('delete', (id, ack) => {
