@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#15122a"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg">
 <title>گیم‌کال | چت صوتی، تصویری و اشتراک صفحه برای گیمرها</title>
 <meta name="google-site-verification" content="DqQnD5fqS4ecCsxg69Cw6bnrKUnsBXgsJZzucaRNK9g" />
-<meta name="description" content="گیم‌کال: ساخت روم و صحبت زنده‌ی صوتی و تصویری با دوستان، اشتراک صفحه و چت حین بازی. ثبت‌نام فقط با نام کاربری و رمز، بدون ایمیل و شماره.">
-<meta property="og:title" content="گیم‌کال | چت صوتی و تصویری برای گیمرها"><meta property="og:description" content="روم بساز، با دوستانت صحبت کن و صفحه‌ات را زنده به اشتراک بگذار.">
+<meta name="description" content="گیم‌کال: ساخت اتاق و صحبت زنده‌ی صوتی و تصویری با دوستان، اشتراک صفحه و چت حین بازی. ثبت‌نام فقط با نام کاربری و رمز، بدون ایمیل و شماره.">
+<meta property="og:title" content="گیم‌کال | چت صوتی و تصویری برای گیمرها"><meta property="og:description" content="اتاق بساز، با دوستانت صحبت کن و صفحه‌ات را زنده به اشتراک بگذار.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://gamecall-sefm.onrender.com/"><link rel="canonical" href="https://gamecall-sefm.onrender.com/">
 <style>
 @font-face{font-family:Vazirmatn;font-weight:400;font-display:swap;src:url(/fonts/Vazirmatn-Regular.woff2) format('woff2')}
@@ -231,6 +231,16 @@ button{color:var(--tx)}
 .lbw{display:grid;gap:14px;justify-items:center}
 .dl{font-size:12px;color:var(--ac2);text-decoration:none;width:fit-content}
 .dl:hover{text-decoration:underline}
+.tile,.tile.talk{animation:none}
+.tile.enter{animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+.tile{transition:border-color .25s,box-shadow .25s}
+.tile.talk{border-color:var(--ok);box-shadow:0 0 0 2px #3ddc9766,0 0 22px #3ddc9744}
+.own{font-size:9px;font-weight:400;color:#ffd36b;border:1px solid #ffd36b66;border-radius:6px;padding:0 4px;align-self:center}
+.urow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel2);cursor:pointer;transition:transform .15s}
+.urow:hover{transform:translateX(-3px)}.urow b{flex:1}
+.sav.big{width:56px;height:56px;font-size:22px}
+.rowb{display:flex;gap:10px}.rowb button{flex:1}
+#dlg{z-index:20}
 </style>
 </head>
 <body>
@@ -240,17 +250,17 @@ button{color:var(--tx)}
     <nav class="lnav"><div class="brand"><span class="logo sm">🎧</span>گیم‌کال</div><div class="pill"><button class="ghost" id="hl">ورود</button><button id="hr">ساخت حساب</button></div></nav>
     <header class="hero">
       <h1>با دوستانت وسط بازی، زنده حرف بزن</h1>
-      <p>گیم‌کال یک فضای رایگان برای مکالمه‌ی صوتی، تصویری و اشتراک صفحه است. یک روم بساز، اسمش را به دوستانت بگو و همان لحظه صحبت کنید. بدون ایمیل و بدون شماره‌ی تلفن.</p>
+      <p>گیم‌کال یک فضای رایگان برای مکالمه‌ی صوتی، تصویری و اشتراک صفحه است. یک اتاق بساز، اسمش را به دوستانت بگو و همان لحظه صحبت کنید. بدون ایمیل و بدون شماره‌ی تلفن.</p>
       <div class="pill cta"><button class="big" id="hr2">شروع کن، رایگان</button><button class="ghost big" id="hl2">قبلاً حساب ساخته‌ام</button></div>
-      <div class="stats"><span>🎙️ صدای زنده</span><span>🖥️ اشتراک صفحه تا ۱۰۸۰p</span><span>👥 تا ۱۰ نفر در هر روم</span></div>
+      <div class="stats"><span>🎙️ صدای زنده</span><span>🖥️ اشتراک صفحه تا ۱۰۸۰p</span><span>👥 تا ۱۰ نفر در هر اتاق</span></div>
     </header>
-    <section><h2 class="sec-t">امکانات</h2><div class="feats"><div class="fc"><i>🎙️</i><h3>صدا و تصویر زنده</h3><p>مکالمه‌ی مستقیم بین خود کاربرها با تأخیر کم؛ مناسب صحبت کردن وسط بازی.</p></div><div class="fc"><i>🖥️</i><h3>اشتراک صفحه</h3><p>صفحه یا بازی‌ات را از ۷۲۰p تا ۱۰۸۰p و تا ۶۰ فریم برای دوستانت نشان بده.</p></div><div class="fc"><i>🔒</i><h3>روم رمزدار و شخصی</h3><p>رمز اختیاری است. روم شخصی در لیست دیده نمی‌شود و فقط با جستجوی دقیق اسمش پیدا می‌شود.</p></div><div class="fc"><i>🔔</i><h3>ورود با اجازه</h3><p>صاحب روم تصمیم می‌گیرد چه کسی وارد شود و درخواست‌ها را با یک صدای هشدار می‌بیند.</p></div><div class="fc"><i>💬</i><h3>چت داخل روم</h3><p>پیام‌ها با اسم و عکس پروفایل نمایش داده می‌شوند و بعد از ۱۵ دقیقه خودکار پاک می‌شوند.</p></div><div class="fc"><i>🔊</i><h3>کنترل کامل صدا</h3><p>صدای هر نفر را جدا کم و زیاد کن، تا ۴۰۰٪ تقویتش کن و صدای افکت‌ها را تنظیم کن.</p></div><div class="fc"><i>🛡️</i><h3>مدیریت روم</h3><p>ظرفیت ۲ تا ۱۰ نفر، اخراج افراد و حذف روم هر زمان که بخواهی.</p></div><div class="fc"><i>📱</i><h3>موبایل و کامپیوتر</h3><p>بدون نصب، داخل مرورگر کار می‌کند و روی گوشی می‌توانی آن را به صفحه‌ی اصلی اضافه کنی.</p></div><div class="fc"><i>🕶️</i><h3>حداقل اطلاعات</h3><p>فقط یک نام کاربری و رمز. بدون ایمیل و بدون شماره‌ی تلفن.</p></div></div></section>
+    <section><h2 class="sec-t">امکانات</h2><div class="feats"><div class="fc"><i>🎙️</i><h3>صدا و تصویر زنده</h3><p>مکالمه‌ی مستقیم بین خود کاربرها با تأخیر کم؛ مناسب صحبت کردن وسط بازی.</p></div><div class="fc"><i>🖥️</i><h3>اشتراک صفحه</h3><p>صفحه یا بازی‌ات را از ۷۲۰p تا ۱۰۸۰p و تا ۶۰ فریم برای دوستانت نشان بده.</p></div><div class="fc"><i>🔒</i><h3>اتاق رمزدار و شخصی</h3><p>رمز اختیاری است. اتاق شخصی در لیست دیده نمی‌شود و فقط با جستجوی دقیق اسمش پیدا می‌شود.</p></div><div class="fc"><i>🔔</i><h3>ورود با اجازه</h3><p>صاحب اتاق تصمیم می‌گیرد چه کسی وارد شود و درخواست‌ها را با یک صدای هشدار می‌بیند.</p></div><div class="fc"><i>💬</i><h3>چت داخل اتاق</h3><p>پیام‌ها با اسم و عکس پروفایل نمایش داده می‌شوند و بعد از ۱۵ دقیقه خودکار پاک می‌شوند.</p></div><div class="fc"><i>🔊</i><h3>کنترل کامل صدا</h3><p>صدای هر نفر را جدا کم و زیاد کن، تا ۴۰۰٪ تقویتش کن و صدای افکت‌ها را تنظیم کن.</p></div><div class="fc"><i>🛡️</i><h3>مدیریت اتاق</h3><p>ظرفیت ۲ تا ۱۰ نفر، اخراج افراد و حذف اتاق هر زمان که بخواهی.</p></div><div class="fc"><i>📱</i><h3>موبایل و کامپیوتر</h3><p>بدون نصب، داخل مرورگر کار می‌کند و روی گوشی می‌توانی آن را به صفحه‌ی اصلی اضافه کنی.</p></div><div class="fc"><i>🕶️</i><h3>حداقل اطلاعات</h3><p>فقط یک نام کاربری و رمز. بدون ایمیل و بدون شماره‌ی تلفن.</p></div></div></section>
     <section><h2 class="sec-t">چطور کار می‌کند؟</h2><div class="steps">
       <div class="st"><div class="num">۱</div><h3>حساب بساز</h3><p class="mut">فقط نام کاربری و رمز، در چند ثانیه.</p></div>
-      <div class="st"><div class="num">۲</div><h3>روم بساز</h3><p class="mut">اسم، ظرفیت و رمز اختیاری را انتخاب کن.</p></div>
-      <div class="st"><div class="num">۳</div><h3>دوستانت را دعوت کن</h3><p class="mut">اسم روم را بفرست تا با جستجو وارد شوند.</p></div>
+      <div class="st"><div class="num">۲</div><h3>اتاق بساز</h3><p class="mut">اسم، ظرفیت و رمز اختیاری را انتخاب کن.</p></div>
+      <div class="st"><div class="num">۳</div><h3>دوستانت را دعوت کن</h3><p class="mut">اسم اتاق را بفرست تا با جستجو وارد شوند.</p></div>
     </div></section>
-    <section><h2 class="sec-t">سؤال‌های رایج</h2><details><summary>رایگان است؟</summary><p>بله، استفاده از گیم‌کال رایگان است. اگر دوست داشتی می‌توانی از طریق دکمه‌ی حمایت مالی از آن پشتیبانی کنی.</p></details><details><summary>باید برنامه نصب کنم؟</summary><p>نه. گیم‌کال داخل مرورگر باز می‌شود. روی گوشی هم می‌توانی از منوی مرورگر «Add to Home screen» را بزنی تا مثل یک برنامه باز شود.</p></details><details><summary>چند نفر می‌توانند در یک روم باشند؟</summary><p>صاحب روم ظرفیت را از ۲ تا ۱۰ نفر انتخاب می‌کند. چون ارتباط‌ها مستقیم بین کاربرهاست، برای رومِ ۸ تا ۱۰ نفره بهتر است دوربین‌ها خاموش باشند.</p></details><details><summary>اطلاعات من چطور نگه‌داری می‌شود؟</summary><p>فقط نام کاربری، رمز (به‌صورت رمزنگاری‌شده) و عکس پروفایل اختیاری ذخیره می‌شود. پیام‌های چت بعد از ۱۵ دقیقه از سرور پاک می‌شوند.</p></details><details><summary>با کدام مرورگر کار می‌کند؟</summary><p>نسخه‌های جدید Chrome، Edge، Firefox و Safari. برای اشتراک صفحه، مرورگر کامپیوتر پیشنهاد می‌شود.</p></details></section>
+    <section><h2 class="sec-t">سؤال‌های رایج</h2><details><summary>رایگان است؟</summary><p>بله، استفاده از گیم‌کال رایگان است. اگر دوست داشتی می‌توانی از طریق دکمه‌ی حمایت مالی از آن پشتیبانی کنی.</p></details><details><summary>باید برنامه نصب کنم؟</summary><p>نه. گیم‌کال داخل مرورگر باز می‌شود. روی گوشی هم می‌توانی از منوی مرورگر «Add to Home screen» را بزنی تا مثل یک برنامه باز شود.</p></details><details><summary>چند نفر می‌توانند در یک اتاق باشند؟</summary><p>صاحب اتاق ظرفیت را از ۲ تا ۱۰ نفر انتخاب می‌کند. چون ارتباط‌ها مستقیم بین کاربرهاست، برای اتاقِ ۸ تا ۱۰ نفره بهتر است دوربین‌ها خاموش باشند.</p></details><details><summary>اطلاعات من چطور نگه‌داری می‌شود؟</summary><p>فقط نام کاربری، رمز (به‌صورت رمزنگاری‌شده) و عکس پروفایل اختیاری ذخیره می‌شود. پیام‌های چت بعد از ۱۵ دقیقه از سرور پاک می‌شوند.</p></details><details><summary>با کدام مرورگر کار می‌کند؟</summary><p>نسخه‌های جدید Chrome، Edge، Firefox و Safari. برای اشتراک صفحه، مرورگر کامپیوتر پیشنهاد می‌شود.</p></details></section>
     <footer class="lfoot"><button class="big" id="hr3">همین حالا شروع کن</button><a class="btn donate" href="https://reymit.ir/ms_hesam_donate" target="_blank" rel="noopener">❤️ حمایت مالی</a><span>گیم‌کال، ساخته‌شده برای گیمرها</span></footer>
   </div>
 </div>
@@ -270,20 +280,20 @@ button{color:var(--tx)}
 
 <div id="lobby" class="screen" hidden>
   <div class="wrap">
-    <div class="top"><h1>گیم‌کال</h1><div class="pill"><button class="ghost chip" id="prof"><span class="sav" id="mav"></span><span id="me"></span></button><button class="ghost gearbtn">⚙️ تنظیمات</button><a class="btn" href="https://reymit.ir/ms_hesam_donate" target="_blank" rel="noopener">❤️ حمایت مالی</a><button class="ghost" id="out">خروج</button></div></div>
+    <div class="top"><h1>گیم‌کال</h1><div class="pill"><button class="ghost chip" id="prof"><span class="sav" id="mav"></span><span id="me"></span></button><button class="ghost" id="admbtn" hidden>👑 مدیریت</button><button class="ghost gearbtn">⚙️ تنظیمات</button><a class="btn" href="https://reymit.ir/ms_hesam_donate" target="_blank" rel="noopener">❤️ حمایت مالی</a><button class="ghost" id="out">خروج</button></div></div>
     <div class="card" style="max-width:none">
-      <h2>ساخت روم جدید</h2>
+      <h2>ساخت اتاق جدید</h2>
       <div class="row">
-        <input id="rn" placeholder="نام روم" maxlength="30">
+        <input id="rn" placeholder="نام اتاق" maxlength="30">
         <input id="rp" type="password" placeholder="رمز (اختیاری)">
-        <select id="rmx" title="حداکثر ظرفیت روم"><option value="2">ظرفیت: 2 نفر</option><option value="3">ظرفیت: 3 نفر</option><option value="4">ظرفیت: 4 نفر</option><option value="5">ظرفیت: 5 نفر</option><option value="6" selected>ظرفیت: 6 نفر</option><option value="7">ظرفیت: 7 نفر</option><option value="8">ظرفیت: 8 نفر</option><option value="9">ظرفیت: 9 نفر</option><option value="10">ظرفیت: 10 نفر</option></select>
-        <button id="mk">ساخت روم</button>
+        <select id="rmx" title="حداکثر ظرفیت اتاق"><option value="2">ظرفیت: 2 نفر</option><option value="3">ظرفیت: 3 نفر</option><option value="4">ظرفیت: 4 نفر</option><option value="5">ظرفیت: 5 نفر</option><option value="6" selected>ظرفیت: 6 نفر</option><option value="7">ظرفیت: 7 نفر</option><option value="8">ظرفیت: 8 نفر</option><option value="9">ظرفیت: 9 نفر</option><option value="10">ظرفیت: 10 نفر</option></select>
+        <button id="mk">ساخت اتاق</button>
       </div>
-      <label class="chk" style="margin-top:12px"><input type="checkbox" id="rhid"><span>روم شخصی <small style="display:block;color:var(--mut);font-size:12px">در لیست نمایش داده نمی‌شود و فقط با جستجوی دقیق اسمش پیدا می‌شود.</small></span></label>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="rhid"><span>اتاق شخصی <small style="display:block;color:var(--mut);font-size:12px">در لیست نمایش داده نمی‌شود و فقط با جستجوی دقیق اسمش پیدا می‌شود.</small></span></label>
     </div>
     <div class="card" style="max-width:none">
-      <h2>روم‌ها</h2>
-      <input id="q" placeholder="جستجو با نام روم">
+      <h2>اتاق‌ها</h2>
+      <input id="q" placeholder="جستجو با نام اتاق">
       <div class="rooms" id="list"></div>
     </div>
   </div>
@@ -292,10 +302,10 @@ button{color:var(--tx)}
 <div id="room" hidden>
   <div class="rbar">
     <div><b id="rt"></b> <span class="mut" id="rc"></span></div>
-    <div class="pill"><button class="ghost" id="rcopy">📋 کپی نام روم</button><button class="danger" id="del" hidden>حذف روم</button></div>
+    <div class="pill"><button class="ghost" id="rcopy">📋 کپی نام اتاق</button><button class="danger" id="del" hidden>حذف اتاق</button></div>
   </div>
   <div class="main"><div class="grid" id="grid"></div>
-  <aside id="chat"><div class="chead"><div class="ch1"><span>چت روم</span><button class="ghost x" id="cx" title="بستن چت">✕</button></div><small>⚠️ پیام‌ها بعد از ۱۵ دقیقه خودکار پاک می‌شوند.</small></div><div id="msgs"></div><div class="cin"><button class="ghost" id="cimg" title="ارسال عکس">🖼️</button><input type="file" id="cfile" accept="image/*" hidden><input id="ci" placeholder="پیام..." maxlength="500"><button id="cs">ارسال</button></div></aside></div>
+  <aside id="chat"><div class="chead"><div class="ch1"><span>چت اتاق</span><button class="ghost x" id="cx" title="بستن چت">✕</button></div><small>⚠️ پیام‌ها بعد از ۱۵ دقیقه خودکار پاک می‌شوند.</small></div><div id="msgs"></div><div class="cin"><button class="ghost" id="cimg" title="ارسال عکس">🖼️</button><input type="file" id="cfile" accept="image/*" hidden><input id="ci" placeholder="پیام..." maxlength="500"><button id="cs">ارسال</button></div></aside></div>
   <div class="ctl">
     <button id="bm" class="on"><i>🎙️</i><span>میکروفون</span></button>
     <button id="bd"><i>🎧</i><span>گوش‌دادن</span></button>
@@ -321,19 +331,19 @@ button{color:var(--tx)}
 </div>
 <div id="bg"></div>
 <div id="set" class="modal" hidden><div class="card sheet">
-  <div class="sh"><div class="sico">⚙️</div><div><h2>تنظیمات</h2><p>صدا، کیفیت و گزینه‌های روم</p></div><button class="ghost x" id="sc">✕</button></div>
+  <div class="sh"><div class="sico">⚙️</div><div><h2>تنظیمات</h2><p>صدا، کیفیت و گزینه‌های اتاق</p></div><button class="ghost x" id="sc">✕</button></div>
   <div class="sbody">
     <section class="sc"><div class="scH"><span class="bub">🔊</span><div><h3>صدا</h3><p>بلندی صدای دوستان و افکت‌های سایت</p></div></div>
-      <div class="row-s"><div class="rl"><span>صدای افراد روم</span><b id="svv"></b></div><input type="range" id="sv" min="0" max="400"><small>بالای ۱۰۰٪ صدا را تقویت می‌کند.</small></div>
+      <div class="row-s"><div class="rl"><span>صدای افراد اتاق</span><b id="svv"></b></div><input type="range" id="sv" min="0" max="400"><small>بالای ۱۰۰٪ صدا را تقویت می‌کند.</small></div>
       <div class="row-s"><div class="rl"><span>صدای محیط</span><b id="sav"></b></div><input type="range" id="sa" min="0" max="100"><small>کلیک دکمه‌ها، ورود و خروج افراد، پیام جدید و ...</small></div>
-      <label class="sw"><span><b>حالت صدای بلندتر موبایل</b><small>حذف اکو و نویز را خاموش می‌کند؛ با هدفون استفاده کن. از ورود بعدی به روم اعمال می‌شود.</small></span><input type="checkbox" id="sr"></label>
+      <label class="sw"><span><b>حالت صدای بلندتر موبایل</b><small>حذف اکو و نویز را خاموش می‌کند؛ با هدفون استفاده کن. از ورود بعدی به اتاق اعمال می‌شود.</small></span><input type="checkbox" id="sr"></label>
     </section>
-    <section id="inroom" class="sc" hidden><div class="scH"><span class="bub">👥</span><div><h3>داخل روم</h3><p>فقط برای خودت اعمال می‌شود</p></div></div>
+    <section id="inroom" class="sc" hidden><div class="scH"><span class="bub">👥</span><div><h3>داخل اتاق</h3><p>فقط برای خودت اعمال می‌شود</p></div></div>
       <div id="pvs" class="stack"></div>
       <label class="sw" id="askw" hidden><span><b>ورود با اجازه</b><small>کنار دکمه‌ی ورود، «ورود با اجازه» هم نمایش داده می‌شود و درخواست‌ها به تو می‌رسد.</small></span><input type="checkbox" id="ask"></label>
     </section>
-    <section id="rset" class="sc" hidden><div class="scH"><span class="bub">🛠️</span><div><h3>تنظیمات روم</h3><p>فقط صاحب روم این بخش را می‌بیند</p></div></div>
-      <div class="row-s"><div class="rl"><span>رمز روم</span></div>
+    <section id="rset" class="sc" hidden><div class="scH"><span class="bub">🛠️</span><div><h3>تنظیمات اتاق</h3><p>فقط صاحب اتاق این بخش را می‌بیند</p></div></div>
+      <div class="row-s"><div class="rl"><span>رمز اتاق</span></div>
         <div class="pw"><input id="rpw" type="password" placeholder="بدون رمز" autocomplete="off"><button class="ghost" id="rpe" title="نمایش یا پنهان‌کردن رمز">👁️</button></div>
         <button class="ghost" id="rps">ذخیره‌ی رمز</button><small>برای برداشتن رمز، کادر را خالی کن و ذخیره بزن.</small></div>
       <label class="sw"><span><b>ارسال عکس در چت</b><small>اگر خاموش باشد، هیچ‌کس نمی‌تواند عکس بفرستد.</small></span><input type="checkbox" id="rimg"></label>
@@ -347,6 +357,23 @@ button{color:var(--tx)}
 </div></div>
 <div id="kn" class="modal" hidden><div class="card stack"><div id="kt"></div><div class="row2" style="display:flex;gap:10px"><button id="ky">بله</button><button id="kno" class="danger">نه</button></div></div></div>
 <div id="lb" class="modal" hidden><div class="lbw"><img id="lbi" alt=""><a id="lbd" class="btn" download="gamecall.jpg">⬇ دانلود عکس</a></div></div>
+<div id="admm" class="modal" hidden><div class="card sheet">
+  <div class="sh"><div class="sico">👑</div><div><h2>مدیریت کاربران</h2><p id="admsub"></p></div><button class="ghost x" id="admx">✕</button></div>
+  <div class="sbody">
+    <input id="admq" placeholder="جستجوی نام کاربری">
+    <div id="admlist" class="stack"></div>
+    <section id="admd" class="sc" hidden>
+      <div class="urow" style="cursor:default"><span class="sav big" id="admav"></span><div><b id="admn"></b><div class="mut" id="admr"></div></div></div>
+      <div id="admpwbox" class="row-s" hidden><div class="rl"><span>رمز موقت جدید</span></div>
+        <div class="pw"><input id="admpv" type="password" readonly><button class="ghost" id="admeye" title="نمایش یا پنهان‌کردن">👁️</button><button class="ghost" id="admcp" title="کپی">📋</button></div>
+        <small>این رمز فقط همین یک بار نمایش داده می‌شود. آن را به صاحب حساب بده تا بعد از ورود از «حساب من» عوضش کند.</small></div>
+      <button id="admreset" class="ghost">🔑 ساخت رمز موقت جدید</button>
+      <button id="admrole" class="ghost" hidden></button>
+      <button id="admdel" class="danger" hidden>🗑️ حذف حساب</button>
+    </section>
+  </div>
+</div></div>
+<div id="dlg" class="modal" hidden><div class="card stack"><div id="dt"></div><input id="di" hidden><div class="rowb"><button id="dok">تأیید</button><button class="ghost" id="dno">انصراف</button></div></div></div>
 <div id="toast" hidden></div>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -356,7 +383,7 @@ const ST = () => localStorage.gt ? localStorage : sessionStorage;
 let myAvatar = '', token = localStorage.gt || sessionStorage.gt, me = localStorage.gu || sessionStorage.gu, socket, mode = 'login', rooms = [], cur = null,
     peers = {}, local = new MediaStream(), screen = null, ICE = [], tiles = {}, audioCtxs = [];
 
-let micState = {}, scrIds = {};
+let micState = {}, scrIds = {}, myRole = 'user';
 const show = n => {
   ['home','auth','lobby','room'].forEach(x => $('#'+x).hidden = x !== n);
   document.body.classList.toggle('inroom', n === 'room'); $('#set').hidden = true;
@@ -402,32 +429,34 @@ async function start() {
   try {
     const r = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
     if (r.status === 401) return logout();
-    myAvatar = (await r.json()).avatar || '';
+    const mj = await r.json(); myAvatar = mj.avatar || ''; myRole = mj.role || 'user';
   } catch {}
   socket = io({ auth: { token } });
   socket.on('connect_error', e => { if (e.message === 'auth') logout(); });
   socket.on('connect', async () => { rooms = await emit('rooms'); draw(); });
   socket.on('rooms', l => { rooms = l; draw(); });
-  socket.on('peer-joined', ({ id, name, avatar, mic }) => { micState[id] = mic !== false; scrIds[id] = null; sfx('join'); getPeer(id, name, avatar); });
+  socket.on('peer-joined', ({ id, name, avatar, mic, creator }) => { micState[id] = mic !== false; scrIds[id] = null; sfx('join'); getPeer(id, name, avatar, creator); });
   socket.on('state', ({ id, mic, scr }) => { micState[id] = mic; scrIds[id] = scr || null; reclass(id); for (const k in tiles) updTile(k); });
   socket.on('room-cfg', d => { if (cur) { cur.images = d.images; $('#cimg').hidden = !d.images; } });
   socket.on('peer-left', id => { sfx('leave'); closePeer(id); });
-  socket.on('kicked', () => { toast('صاحب روم تو را از روم اخراج کرد.'); sfx('no'); leaveLocal(); });
+  socket.on('kicked', () => { toast('صاحب اتاق تو را از اتاق اخراج کرد.'); sfx('no'); leaveLocal(); });
   socket.on('chat', m => { addMsg(m); if (m.user !== me) { sfx('msg'); if ($('#chat').classList.contains('hide')) { unread++; chBtn(); } } });
   socket.on('chat-edit', ({ id, text }) => { const e = document.querySelector('#m' + id + ' .mt'); if (e) e.textContent = text; });
   socket.on('chat-del', id => { const e = document.getElementById('m' + id); if (e) e.remove(); });
   socket.on('knock', k => { knockQ.push(k); sfx('ask'); showKnock(); });
-  socket.on('knock-result', k => { if (k.ok) { sfx('yes'); toast('صاحب روم اجازه داد؛ در حال ورود...'); join({ id: k.rid, name: k.room }); } else { sfx('no'); toast('صاحب روم درخواست شما را رد کرد.'); } });
+  socket.on('knock-result', k => { if (k.ok) { sfx('yes'); toast('صاحب اتاق اجازه داد؛ در حال ورود...'); join({ id: k.rid, name: k.room }); } else { sfx('no'); toast('صاحب اتاق درخواست شما را رد کرد.'); } });
   socket.on('signal', onSignal);
-  socket.on('room-deleted', () => { toast('صاحب روم، روم را حذف کرد.'); leaveLocal(); });
-  renderMe(); show('lobby');
+  socket.on('room-deleted', d => { toast(d && d.by ? 'این اتاق توسط ' + d.by + ' حذف شد.' : 'صاحب اتاق، اتاق را حذف کرد.'); leaveLocal(); });
+  socket.on('role', r => { myRole = r; $('#admbtn').hidden = r === 'user'; toast(r === 'admin' ? 'تو به ادمین ارتقا پیدا کردی.' : 'دسترسی ادمین تو برداشته شد.'); draw(); });
+  socket.on('acct-deleted', () => { toast('حساب تو توسط سازنده حذف شد.'); logout(); });
+  renderMe(); $('#admbtn').hidden = myRole === 'user'; show('lobby');
 }
 function draw() {
   const q = $('#q').value.trim().toLowerCase();
   const l = rooms.filter(r => r.name.toLowerCase().includes(q));
   if (found && q && found.name.toLowerCase() === q && !l.some(x => x.id === found.id)) l.push(found);
   const box = $('#list'); box.innerHTML = '';
-  if (!l.length) { box.innerHTML = '<div class="empty">' + (rooms.length ? 'رومی با این نام پیدا نشد.' : 'هنوز رومی ساخته نشده. اولین روم را بساز.') + '</div>'; return; }
+  if (!l.length) { box.innerHTML = '<div class="empty">' + (rooms.length ? 'اتاقی با این نام پیدا نشد.' : 'هنوز اتاقی ساخته نشده. اولین اتاق را بساز.') + '</div>'; return; }
   l.sort((x, y) => (y.owner === me) - (x.owner === me) || y.count - x.count);
   l.forEach(r => {
     const mx = r.max || 6, full = r.count >= mx;
@@ -441,9 +470,10 @@ function draw() {
     if (r.locked) tg('🔒 رمزدار'); if (r.hidden) tg('🙈 شخصی'); if (r.ask) tg('🔔 با اجازه');
     info.append(b, tags);
     const bt = document.createElement('div'); bt.className = 'pill';
-    const j = document.createElement('button'); j.textContent = full ? 'پر است' : 'ورود'; j.disabled = full && r.owner !== me; j.onclick = () => join(r); bt.append(j);
+    const j = document.createElement('button'); j.textContent = full ? 'پر است' : 'ورود'; j.disabled = full && r.owner !== me && myRole !== 'creator'; j.onclick = () => join(r); bt.append(j);
+    if (myRole !== 'user') { const x = document.createElement('button'); x.className = 'danger'; x.textContent = '🗑️'; x.title = 'حذف اتاق'; x.onclick = async () => { if (await dialog('اتاق «' + r.name + '» برای همه حذف شود؟', { ok: 'حذف' })) emit('delete', r.id); }; bt.append(x); }
     if (r.ask) { const k = document.createElement('button'); k.className = 'ghost'; k.textContent = 'ورود با اجازه';
-      k.onclick = async () => { const x = await emit('knock', r.id); toast(x.error || 'درخواست برای صاحب روم ارسال شد؛ منتظر پاسخ بمان.'); }; bt.append(k); }
+      k.onclick = async () => { const x = await emit('knock', r.id); toast(x.error || 'درخواست برای صاحب اتاق ارسال شد؛ منتظر پاسخ بمان.'); }; bt.append(k); }
     d.append(ic, info, bt); box.append(d);
   });
 }
@@ -458,7 +488,7 @@ $('#mk').onclick = async () => {
 
 /* ---------- Room ---------- */
 async function join(r, pw) {
-  if (r.locked && r.owner !== me && pw === undefined) { pw = prompt('رمز روم را وارد کن'); if (pw === null) return; }
+  if (r.locked && r.owner !== me && myRole !== 'creator' && pw === undefined) { pw = await dialog('رمز اتاق را وارد کن', { input: true, type: 'password', ok: 'ورود' }); if (pw === null) return; }
   if (local.getAudioTracks().length && localRaw !== CFG.raw) local.getAudioTracks().forEach(t => { t.stop(); local.removeTrack(t); });
   if (!local.getAudioTracks().length) {
     try {
@@ -469,10 +499,10 @@ async function join(r, pw) {
   const res = await emit('join', { id: r.id, password: pw });
   if (res.error) return toast(res.error);
   cur = { id: r.id, owner: res.owner, ask: res.ask, images: res.images !== false }; $('#cimg').hidden = !cur.images;
-  $('#rt').textContent = res.name; $('#del').hidden = res.owner !== me;
+  $('#rt').textContent = res.name; $('#del').hidden = !(res.owner === me || myRole !== 'user');
   show('room'); $('#grid').innerHTML = ''; tiles = {}; (res.msgs || []).forEach(addMsg); unread = 0; chBtn(); $('#chat').classList.toggle('hide', innerWidth <= 800); setCtlH();
-  mkTile('me', me + ' (تو)', myAvatar, true); setStreams('me', local, null);
-  res.peers.forEach(p => { micState[p.id] = p.mic !== false; scrIds[p.id] = p.scr || null; getPeer(p.id, p.name, p.avatar); });
+  mkTile('me', me + ' (تو)', myAvatar, true, myRole === 'creator'); setStreams('me', local, null);
+  res.peers.forEach(p => { micState[p.id] = p.mic !== false; scrIds[p.id] = p.scr || null; getPeer(p.id, p.name, p.avatar, p.creator); });
   syncUI(); sendState();
 }
 function syncUI() {
@@ -482,12 +512,12 @@ function syncUI() {
   $('#bm').className = mic && mic.enabled ? 'on' : 'off';
   $('#bc').className = cam ? 'on' : ''; setBtn('#bc', '📷', cam ? 'خاموش‌کردن' : 'دوربین');
   $('#bs').className = screen ? 'on' : ''; setBtn('#bs', '🖥️', screen ? 'توقف' : 'اشتراک صفحه');
-  $('#rc').textContent = (Object.keys(peers).length + 1) + ' نفر در روم';
+  $('#rc').textContent = (Object.keys(peers).length + 1) + ' نفر در اتاق';
   for (const k in tiles) updTile(k);
 }
-function mkTile(pid, label, avatar, mute) {
+function mkTile(pid, label, avatar, mute, creator) {
   if (tiles[pid]) return tiles[pid];
-  const el = document.createElement('div'); el.className = 'tile novid';
+  const el = document.createElement('div'); el.className = 'tile novid enter'; el.addEventListener('animationend', () => el.classList.remove('enter'), { once: true });
   const av = document.createElement('div'); av.className = 'av'; setAv(av, label, avatar);
   const vs = document.createElement('video'), vc = document.createElement('video');
   vs.className = 'vs'; vc.className = 'vc';
@@ -495,6 +525,7 @@ function mkTile(pid, label, avatar, mute) {
   const nm = document.createElement('div'); nm.className = 'nm';
   const sav = document.createElement('span'); sav.className = 'sav'; setAv(sav, label, avatar);
   const mic = document.createElement('span'); nm.append(sav, mic, label);
+  if (creator) { const o = document.createElement('span'); o.className = 'own'; o.textContent = 'سازنده'; nm.append(o); }
   el.append(av, vs, vc, nm); $('#grid').append(el);
   const fs = document.createElement('button'); fs.className = 'fs'; fs.textContent = '⛶'; fs.title = 'تمام‌صفحه';
   fs.onclick = () => {
@@ -505,7 +536,7 @@ function mkTile(pid, label, avatar, mute) {
   el.append(fs); el.ondblclick = fs.onclick; vc.ondblclick = e => e.stopPropagation();
   if (cur && cur.owner === me && pid !== 'me') {
     const kb = document.createElement('button'); kb.className = 'kick'; kb.textContent = '✖ اخراج';
-    kb.onclick = () => { if (confirm('«' + (peers[pid] ? peers[pid].name : '') + '» از روم اخراج شود؟')) socket.emit('kick', pid); };
+    kb.onclick = async () => { if (await dialog('«' + (peers[pid] ? peers[pid].name : '') + '» از اتاق اخراج شود؟', { ok: 'اخراج' })) socket.emit('kick', pid); };
     el.append(kb);
   }
   makeDraggable(el, vc);
@@ -573,18 +604,18 @@ function talkDetect(key, stream) {
     const buf = new Uint8Array(an.frequencyBinCount); audioCtxs.push(ctx);
     const iv = setInterval(() => {
       const t = tiles[key]; if (!t) return clearInterval(iv);
-      an.getByteFrequencyData(buf); t.el.classList.toggle('talk', buf.reduce((x, y) => x + y, 0) / buf.length > 14);
+      an.getByteFrequencyData(buf); if (buf.reduce((x, y) => x + y, 0) / buf.length > 14) t.hold = Date.now() + 600; t.el.classList.toggle('talk', Date.now() < (t.hold || 0));
     }, 200);
   } catch {}
 }
 function dropTile(pid) { const t = tiles[pid]; if (t) { t.el.remove(); delete tiles[pid]; } }
 
 /* ---------- WebRTC (perfect negotiation) ---------- */
-function getPeer(id, name, avatar) {
+function getPeer(id, name, avatar, creator) {
   if (peers[id]) return peers[id];
   const pc = new RTCPeerConnection({ iceServers: ICE });
   const p = peers[id] = { pc, name, avatar, making: false, ignore: false, polite: socket.id < id, all: new Map() };
-  mkTile(id, name, avatar, false);
+  mkTile(id, name, avatar, false, creator);
   local.getTracks().forEach(t => pc.addTrack(t, local));
   if (screen) screen.getTracks().forEach(t => pc.addTrack(t, screen));
   pc.onicecandidate = e => e.candidate && socket.emit('signal', { to: id, data: { candidate: e.candidate } });
@@ -661,7 +692,7 @@ function leaveLocal() {
 }
 $('#bl').onclick = () => { socket.emit('leave'); leaveLocal(); };
 $('#del').onclick = async () => {
-  if (!confirm('روم برای همه حذف شود؟')) return;
+  if (!(await dialog('اتاق برای همه حذف شود؟', { ok: 'حذف' }))) return;
   const r = await emit('delete', cur.id); if (r && r.error) toast(r.error);
 };
 window.addEventListener('beforeunload', () => socket && socket.emit('leave'));
@@ -773,7 +804,7 @@ function buildPV() {
     r.oninput = () => { PV[p.name] = +r.value; saveCfg(); applyVol(); upd(); };
     l.append(h, r); box.append(l);
   });
-  if (!box.children.length) box.textContent = 'هنوز کسی در روم نیست.';
+  if (!box.children.length) box.textContent = 'هنوز کسی در اتاق نیست.';
 }
 const lab = () => { $('#svv').textContent = CFG.voice + '٪'; $('#sav').textContent = CFG.amb + '٪'; };
 document.querySelectorAll('.gearbtn').forEach(b => b.onclick = () => { lab(); $('#set').hidden = false; buildPV(); document.querySelectorAll('#set input[type=range]').forEach(paintRange); if (cur && cur.owner === me) loadRset(); });
@@ -785,7 +816,7 @@ $('#sa').oninput = () => { CFG.amb = +$('#sa').value; saveCfg(); lab(); };
 $('#sa').onchange = () => sfx('msg');
 $('#sq').value = CFG.sq || 0; $('#sq').onchange = () => { CFG.sq = +$('#sq').value; saveCfg(); };
 $('#bd').onclick = () => { deaf = !deaf; $('#bd').className = deaf ? 'off' : ''; applyVol(); sfx(deaf ? 'mute' : 'unmute'); };
-$('#rcopy').onclick = () => { try { navigator.clipboard.writeText($('#rt').textContent); toast('نام روم کپی شد.'); } catch { toast($('#rt').textContent); } };
+$('#rcopy').onclick = () => { try { navigator.clipboard.writeText($('#rt').textContent); toast('نام اتاق کپی شد.'); } catch { toast($('#rt').textContent); } };
 $('#sr').onchange = () => { CFG.raw = $('#sr').checked; saveCfg(); };
 $('#ask').onchange = () => { cur.ask = $('#ask').checked; socket.emit('ask', { id: cur.id, on: cur.ask }); };
 let mp; addEventListener('mousemove', e => {
@@ -798,7 +829,7 @@ function addMsg(m) {
   const d = document.createElement('div'); d.className = 'msg'; d.id = 'm' + m.id;
   const a = document.createElement('div'); a.className = 'sav'; setAv(a, m.user, m.avatar);
   const b = document.createElement('div'); b.className = 'mb';
-  const h = document.createElement('b'); h.textContent = m.user;
+  const h = document.createElement('b'); h.textContent = m.user; if (m.creator) { const o = document.createElement('span'); o.className = 'own'; o.textContent = 'سازنده'; h.append(' ', o); }
   const t = document.createElement('span'); t.className = 'mt'; t.textContent = m.text;
   b.append(h); if (m.text) b.append(t);
   if (m.img) { const im = new Image(); im.src = m.img; im.className = 'mimg'; im.onload = () => { const bx = $('#msgs'); bx.scrollTop = bx.scrollHeight; }; im.onclick = () => { $('#lbi').src = m.img; $('#lbd').href = m.img; $('#lbd').download = 'gamecall-' + m.id + '.jpg'; $('#lb').hidden = false; }; b.append(im);
@@ -806,9 +837,9 @@ function addMsg(m) {
   if (m.user === me) {
     const x = document.createElement('span'); x.className = 'ma';
     const e = document.createElement('button'); e.textContent = '✏️';
-    e.onclick = () => { const v = prompt('ویرایش پیام', t.textContent); if (v && v.trim()) socket.emit('chat-edit', { id: m.id, text: v }); };
+    e.onclick = async () => { const v = await dialog('ویرایش پیام', { input: true, value: t.textContent, ok: 'ذخیره' }); if (v && v.trim()) socket.emit('chat-edit', { id: m.id, text: v }); };
     const r = document.createElement('button'); r.textContent = '🗑️';
-    r.onclick = () => { if (confirm('این پیام حذف شود؟')) socket.emit('chat-del', m.id); };
+    r.onclick = async () => { if (await dialog('این پیام حذف شود؟', { ok: 'حذف' })) socket.emit('chat-del', m.id); };
     if (!m.img) x.append(e); x.append(r); b.append(x);
   }
   d.append(a, b); const box = $('#msgs'); box.append(d); box.scrollTop = box.scrollHeight;
@@ -824,7 +855,7 @@ let knockQ = [], knockCur = null;
 function showKnock() {
   if (knockCur || !knockQ.length) return;
   knockCur = knockQ.shift();
-  $('#kt').textContent = knockCur.from + ' می‌خواهد وارد روم «' + knockCur.room + '» شود. آیا اجازه‌ی ورود می‌دهید؟';
+  $('#kt').textContent = knockCur.from + ' می‌خواهد وارد اتاق «' + knockCur.room + '» شود. آیا اجازه‌ی ورود می‌دهید؟';
   $('#kn').hidden = false;
 }
 const kans = ok => { socket.emit('knock-reply', { rid: knockCur.rid, sid: knockCur.sid, ok }); knockCur = null; $('#kn').hidden = true; showKnock(); };
@@ -855,7 +886,7 @@ async function loadRset() {
   if (!r.banned.length) box.textContent = 'کسی اخراج نشده است.';
 }
 $('#rpe').onclick = () => { const i = $('#rpw'); i.type = i.type === 'password' ? 'text' : 'password'; };
-$('#rps').onclick = async () => { const r = await emit('room-set', { pass: $('#rpw').value }); toast(r.error || ($('#rpw').value ? 'رمز روم ذخیره شد.' : 'رمز روم برداشته شد.')); };
+$('#rps').onclick = async () => { const r = await emit('room-set', { pass: $('#rpw').value }); toast(r.error || ($('#rpw').value ? 'رمز اتاق ذخیره شد.' : 'رمز اتاق برداشته شد.')); };
 $('#rimg').onchange = () => emit('room-set', { images: $('#rimg').checked });
 function shrink(file, cb) {
   const img = new Image();
@@ -877,6 +908,60 @@ $('#cfile').onchange = e => {
 };
 $('#lb').onclick = () => $('#lb').hidden = true;
 $('#lbd').onclick = e => e.stopPropagation();
+
+function dialog(text, o = {}) {
+  return new Promise(res => {
+    const d = $('#dlg'), i = $('#di');
+    $('#dt').textContent = text; i.hidden = !o.input; i.type = o.type || 'text'; i.value = o.value || '';
+    $('#dok').textContent = o.ok || 'تأیید'; d.hidden = false; if (o.input) setTimeout(() => i.focus(), 60);
+    const done = v => { d.hidden = true; $('#dok').onclick = $('#dno').onclick = i.onkeydown = null; res(v); };
+    $('#dok').onclick = () => done(o.input ? i.value : true);
+    $('#dno').onclick = () => done(o.input ? null : false);
+    i.onkeydown = e => { if (e.key === 'Enter') $('#dok').onclick(); else if (e.key === 'Escape') $('#dno').onclick(); };
+  });
+}
+const aapi = (url, body) => fetch(url, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined }).then(async r => ({ ok: r.ok, ...(await r.json().catch(() => ({}))) }));
+let admSel = null, admT;
+const roleName = r => r === 'creator' ? 'سازنده' : r === 'admin' ? 'ادمین' : 'کاربر';
+async function admLoad() {
+  const r = await aapi('/api/admin/users?q=' + encodeURIComponent($('#admq').value.trim())); if (!r.ok) return toast(r.error || 'خطا');
+  $('#admsub').textContent = r.total + ' حساب';
+  const box = $('#admlist'); box.innerHTML = '';
+  r.users.forEach(u => {
+    const d = document.createElement('div'), a = document.createElement('span'), n = document.createElement('b'), t = document.createElement('span');
+    d.className = 'urow'; a.className = 'sav'; setAv(a, u.name, u.avatar); n.textContent = u.name; t.className = 'tag'; t.textContent = roleName(u.role);
+    d.append(a, n, t); d.onclick = () => admPick(u); box.append(d);
+  });
+}
+function admPick(u) {
+  admSel = u; $('#admd').hidden = false; $('#admpwbox').hidden = true;
+  setAv($('#admav'), u.name, u.avatar); $('#admn').textContent = u.name; $('#admr').textContent = roleName(u.role);
+  const cr = myRole === 'creator';
+  $('#admreset').hidden = !(u.role !== 'creator' && (cr || u.role === 'user'));
+  $('#admrole').hidden = !(cr && u.role !== 'creator'); $('#admrole').textContent = u.role === 'admin' ? '⬇️ برداشتن ادمینی' : '⬆️ ادمین‌کردن';
+  $('#admdel').hidden = !(cr && u.role !== 'creator');
+  $('#admd').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+$('#admbtn').onclick = () => { $('#admm').hidden = false; $('#admd').hidden = true; admLoad(); };
+$('#admx').onclick = () => $('#admm').hidden = true;
+$('#admm').onclick = e => { if (e.target.id === 'admm') e.target.hidden = true; };
+$('#admq').oninput = () => { clearTimeout(admT); admT = setTimeout(admLoad, 300); };
+$('#admreset').onclick = async () => {
+  if (!(await dialog('رمز «' + admSel.name + '» عوض شود و یک رمز موقت جدید ساخته شود؟ رمز قبلی دیگر کار نمی‌کند.', { ok: 'بله، بساز' }))) return;
+  const r = await aapi('/api/admin/reset', { username: admSel.name }); if (!r.ok) return toast(r.error || 'خطا');
+  $('#admpv').value = r.password; $('#admpv').type = 'password'; $('#admpwbox').hidden = false;
+};
+$('#admeye').onclick = () => { const i = $('#admpv'); i.type = i.type === 'password' ? 'text' : 'password'; };
+$('#admcp').onclick = () => { try { navigator.clipboard.writeText($('#admpv').value); toast('رمز کپی شد.'); } catch { toast('کپی نشد؛ دستی کپی کن.'); } };
+$('#admrole').onclick = async () => {
+  const r = await aapi('/api/admin/role', { username: admSel.name, admin: admSel.role !== 'admin' }); if (!r.ok) return toast(r.error || 'خطا');
+  toast('انجام شد.'); $('#admd').hidden = true; admLoad();
+};
+$('#admdel').onclick = async () => {
+  if (!(await dialog('حساب «' + admSel.name + '» برای همیشه حذف شود؟ اتاق‌هایش هم پاک می‌شود.', { ok: 'حذف حساب' }))) return;
+  const r = await aapi('/api/admin/delete', { username: admSel.name }); if (!r.ok) return toast(r.error || 'خطا');
+  toast('حساب حذف شد.'); $('#admd').hidden = true; admLoad();
+};
 
 /* ---------- Boot ---------- */
 if (token && me) { $('#home').hidden = true; start(); } else { show('home'); setMode('login'); }
