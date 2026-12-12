@@ -22,7 +22,8 @@ async function init() {
 }
 
 app.use(express.json({ limit: '400kb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(require('compression')());
+app.use(express.static(path.join(__dirname, 'public'), { setHeaders: (res, p) => res.setHeader('Cache-Control', p.includes('fonts') ? 'public, max-age=31536000, immutable' : 'no-cache') }));
 
 const okName = u => typeof u === 'string' && /^[\w\u0600-\u06FF.\-]{3,20}$/.test(u);
 const okPass = p => typeof p === 'string' && p.length >= 4 && p.length <= 64;
@@ -152,7 +153,7 @@ const rooms = new Map();
 const pubRoom = r => ({ hidden: !!r.hidden, id: r.id, name: r.name, locked: !!r.hash, count: r.members.size, owner: r.owner, ask: !!r.ask, max: r.max });
 const pub = u => [...rooms.values()].filter(r => !r.hidden || r.owner === u || roleOf(String(u).toLowerCase()) !== 'user').map(pubRoom);
 const avOf = n => (users[String(n).toLowerCase()] || {}).avatar || '';
-const push = () => { for (const x of io.sockets.sockets.values()) x.emit('rooms', pub(x.user)); };
+const push = () => { for (const x of io.sockets.sockets.values()) if (!x.roomId) x.emit('rooms', pub(x.user)); };
 
 io.use((s, next) => {
   try {
@@ -245,7 +246,7 @@ io.on('connection', s => {
     const r = rooms.get(s.roomId);
     if (!r) return ack({ error: 'داخل اتاق نیستی.' });
     if (r.noImg) return ack({ error: 'صاحب اتاق ارسال عکس را غیرفعال کرده است.' });
-    if (typeof data !== 'string' || data.length > 260000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data)) return ack({ error: 'عکس نامعتبر یا زیادی بزرگ است.' });
+    if (typeof data !== 'string' || data.length > 160000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data)) return ack({ error: 'عکس نامعتبر یا زیادی بزرگ است.' });
     let n = 0; rooms.forEach(x => x.msgs.forEach(m => { if (m.img && m.user === s.user) n++; }));
     if (n >= 5) return ack({ error: 'حداکثر ۵ عکس فعال داری؛ بعد از پاک شدن یکی (۱۵ دقیقه) می‌توانی عکس بعدی را بفرستی.' });
     const m = { id: Math.random().toString(36).slice(2, 9), user: s.user, avatar: avOf(s.user), creator: isCreatorName(s.user), text: '', img: data, ts: Date.now() };
