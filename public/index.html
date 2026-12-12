@@ -269,17 +269,18 @@ button{color:var(--tx)}
   </div>
 </div>
 <div id="auth" class="screen center" hidden>
-  <div class="card stack">
+  <form id="af" class="card stack" autocomplete="on">
     <div class="logo">🎧</div><h1>گیم‌کال</h1>
     <p class="mut" id="sub">برای ورود، نام کاربری و رمز عبورت را وارد کن.</p>
-    <input id="u" placeholder="نام کاربری" autocomplete="username">
-    <input id="p" type="password" placeholder="رمز عبور" autocomplete="current-password">
+    <div id="invb" class="msg ok" hidden></div>
+    <input id="u" name="username" placeholder="نام کاربری" autocomplete="username">
+    <div class="pw"><input id="p" name="password" type="password" placeholder="رمز عبور" autocomplete="current-password"><button type="button" class="ghost" id="pe" title="نمایش رمز">👁️</button></div>
     <label class="chk"><input type="checkbox" id="rm" checked> مرا به خاطر بسپار</label>
     <div id="am" class="msg"></div>
     <button id="go">ورود</button>
     <a class="lnk" id="sw">حساب ندارم</a>
     <a class="lnk" id="back">→ بازگشت به صفحه‌ی اصلی</a>
-  </div>
+  </form>
 </div>
 
 <div id="lobby" class="screen" hidden>
@@ -306,7 +307,7 @@ button{color:var(--tx)}
 <div id="room" hidden>
   <div class="rbar">
     <div><b id="rt"></b> <span class="mut" id="rc"></span></div>
-    <div class="pill"><button class="ghost" id="rcopy">📋 کپی نام اتاق</button><button class="danger" id="del" hidden>حذف اتاق</button></div>
+    <div class="pill"><button class="ghost" id="rcopy">🔗 کپی لینک دعوت</button><button class="danger" id="del" hidden>حذف اتاق</button></div>
   </div>
   <div class="main"><div class="grid" id="grid"></div>
   <aside id="chat"><div class="chead"><div class="ch1"><span>چت اتاق</span><button class="ghost x" id="cx" title="بستن چت">✕</button></div><small>⚠️ پیام‌ها بعد از ۱۵ دقیقه خودکار پاک می‌شوند.</small></div><div id="msgs"></div><div class="cin"><button class="ghost" id="cimg" title="ارسال عکس">🖼️</button><input type="file" id="cfile" accept="image/*" hidden><input id="ci" placeholder="پیام..." maxlength="500"><button id="cs">ارسال</button></div></aside></div>
@@ -352,6 +353,9 @@ button{color:var(--tx)}
         <button class="ghost" id="rps">ذخیره‌ی رمز</button><small>برای برداشتن رمز، کادر را خالی کن و ذخیره بزن.</small></div>
       <label class="sw"><span><b>ارسال عکس در چت</b><small>اگر خاموش باشد، هیچ‌کس نمی‌تواند عکس بفرستد.</small></span><input type="checkbox" id="rimg"></label>
       <div class="row-s"><div class="rl"><span>اخراج‌شده‌ها</span></div><div id="bans" class="stack"></div><small>اخراج‌شده‌ها نمی‌توانند برگردند، مگر اینکه مسدودیتشان را برداری یا درخواست «ورود با اجازه»‌شان را قبول کنی.</small></div>
+    </section>
+    <section class="sc"><div class="scH"><span class="bub">📶</span><div><h3>مصرف اینترنت</h3><p>برای اینترنت ضعیف یا محدود</p></div></div>
+      <label class="sw"><span><b>حالت کم‌مصرف</b><small>کیفیت دوربین و اسکرین را پایین‌تر می‌آورد تا آپلود کمتری مصرف شود. کیفیت صدا تغییر نمی‌کند.</small></span><input type="checkbox" id="slite"></label>
     </section>
     <section class="sc"><div class="scH"><span class="bub">🖥️</span><div><h3>اشتراک صفحه</h3><p>کیفیت تصویر برای دوستانت</p></div></div>
       <div class="row-s"><select id="sq"><option value="0">۷۲۰p • ۳۰ فریم (سبک)</option><option value="1">۱۰۸۰p • ۳۰ فریم</option><option value="2">۱۰۸۰p • ۶۰ فریم (سنگین)</option></select><small>کیفیت بالاتر آپلود بیشتری می‌خواهد. اگر بازی یا اینترنتت افت کرد، پایین‌ترش کن.</small></div>
@@ -417,8 +421,8 @@ async function submit() {
   const st = $('#rm').checked ? localStorage : sessionStorage;
   token = st.gt = d.token; me = st.gu = d.username; start();
 }
-$('#go').onclick = submit;
-$('#p').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+$('#af').addEventListener('submit', e => { e.preventDefault(); submit(); });
+$('#pe').onclick = () => { const i = $('#p'); i.type = i.type === 'password' ? 'text' : 'password'; };
 function logout() {
   localStorage.clear(); sessionStorage.clear(); token = me = null; myAvatar = '';
   if (cur) leaveLocal();
@@ -437,7 +441,8 @@ async function start() {
   } catch {}
   socket = io({ auth: { token } });
   socket.on('connect_error', e => { if (e.message === 'auth') logout(); });
-  socket.on('connect', async () => { rooms = await emit('rooms'); draw(); });
+  socket.on('connect', async () => { rooms = await emit('rooms'); draw(); tryInvite(); });
+  socket.on('disconnect', r => { if (r !== 'io client disconnect') toast('ارتباط با سرور قطع شد؛ در حال اتصال دوباره...'); });
   socket.on('rooms', l => { rooms = l; draw(); });
   socket.on('peer-joined', ({ id, name, avatar, mic, creator }) => { micState[id] = mic !== false; scrIds[id] = null; sfx('join'); getPeer(id, name, avatar, creator); });
   socket.on('state', ({ id, mic, scr }) => { micState[id] = mic; scrIds[id] = scr || null; reclass(id); for (const k in tiles) updTile(k); });
@@ -497,7 +502,7 @@ async function join(r, pw, force) {
   if (local.getAudioTracks().length && localRaw !== CFG.raw) local.getAudioTracks().forEach(t => { t.stop(); local.removeTrack(t); });
   if (!local.getAudioTracks().length) {
     try {
-      const a = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: !CFG.raw, noiseSuppression: !CFG.raw, autoGainControl: !CFG.raw } });
+      const a = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: !CFG.raw, noiseSuppression: !CFG.raw, autoGainControl: !CFG.raw, channelCount: 1 } });
       a.getAudioTracks().forEach(t => local.addTrack(t)); localRaw = CFG.raw;
     } catch { toast('به میکروفون دسترسی نداری؛ فقط می‌توانی گوش بدهی.'); }
   }
@@ -668,7 +673,7 @@ $('#bc').onclick = async () => {
   if (old) { removeFromAll(old); local.removeTrack(old); old.stop(); }
   else {
     try {
-      const v = (await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 360, frameRate: 24 } })).getVideoTracks()[0];
+      const v = (await navigator.mediaDevices.getUserMedia({ video: CFG.lite ? { width: 480, height: 270, frameRate: 15 } : { width: 640, height: 360, frameRate: 24 } })).getVideoTracks()[0];
       local.addTrack(v); addToAll(v, local);
     } catch { toast('به دوربین دسترسی نداری.'); }
   }
@@ -677,7 +682,8 @@ $('#bc').onclick = async () => {
 $('#bs').onclick = async () => {
   if (screen) return stopScreen();
   try {
-    screen = await navigator.mediaDevices.getDisplayMedia({ video: SQ[CFG.sq || 0], audio: true });
+    screen = await navigator.mediaDevices.getDisplayMedia({ video: CFG.lite ? { width: 1280, height: 720, frameRate: 15 } : SQ[CFG.sq || 0], audio: true });
+    try { screen.getVideoTracks()[0].contentHint = 'motion'; } catch {}
   } catch { return; }
   screen.getTracks().forEach(t => addToAll(t, screen));
   screen.getVideoTracks()[0].onended = stopScreen;
@@ -743,7 +749,7 @@ $('#psave').onclick = async () => {
 };
 
 /* ---------- Settings, sounds, chat, join-permission ---------- */
-const CFG = Object.assign({ voice: matchMedia('(pointer:coarse)').matches ? 200 : 100, amb: 70, bg: true, raw: false, sq: 0 }, JSON.parse(localStorage.gcfg || '{}'));
+const CFG = Object.assign({ voice: matchMedia('(pointer:coarse)').matches ? 200 : 100, amb: 70, bg: true, raw: false, sq: 0, lite: false }, JSON.parse(localStorage.gcfg || '{}'));
 const PV = JSON.parse(localStorage.gpv || '{}');
 const saveCfg = () => { localStorage.gcfg = JSON.stringify(CFG); localStorage.gpv = JSON.stringify(PV); };
 let actx;
@@ -821,7 +827,7 @@ $('#sa').oninput = () => { CFG.amb = +$('#sa').value; saveCfg(); lab(); };
 $('#sa').onchange = () => sfx('msg');
 $('#sq').value = CFG.sq || 0; $('#sq').onchange = () => { CFG.sq = +$('#sq').value; saveCfg(); };
 $('#bd').onclick = () => { deaf = !deaf; $('#bd').className = deaf ? 'off' : ''; applyVol(); sfx(deaf ? 'mute' : 'unmute'); };
-$('#rcopy').onclick = () => { try { navigator.clipboard.writeText($('#rt').textContent); toast('نام اتاق کپی شد.'); } catch { toast($('#rt').textContent); } };
+$('#rcopy').onclick = () => { try { navigator.clipboard.writeText(location.origin + '/?r=' + encodeURIComponent($('#rt').textContent)); toast('لینک دعوت کپی شد؛ برای دوستانت بفرست.'); } catch { toast('کپی نشد؛ اسم اتاق: ' + $('#rt').textContent); } };
 $('#sr').onchange = () => { CFG.raw = $('#sr').checked; saveCfg(); };
 $('#ask').onchange = () => { cur.ask = $('#ask').checked; socket.emit('ask', { id: cur.id, on: cur.ask }); };
 let mp; addEventListener('mousemove', e => {
@@ -873,7 +879,7 @@ async function findRoom() {
   if ($('#q').value.trim() === q) { found = r.room; draw(); }
 }
 
-const toAuth = m => { show('auth'); setMode(m); scrollTo(0, 0); };
+const toAuth = m => { show('auth'); setMode(m); scrollTo(0, 0); setTimeout(() => $('#u').focus(), 80); };
 $('#hl').onclick = $('#hl2').onclick = () => toAuth('login');
 $('#hr').onclick = $('#hr2').onclick = $('#hr3').onclick = () => toAuth('register');
 $('#back').onclick = () => show('home');
@@ -896,11 +902,11 @@ $('#rimg').onchange = () => emit('room-set', { images: $('#rimg').checked });
 function shrink(file, cb) {
   const img = new Image();
   img.onload = () => {
-    for (const [mx, q] of [[900, .72], [700, .6], [500, .5]]) {
+    for (const [mx, q] of [[800, .7], [640, .6], [480, .5], [360, .45]]) {
       const k = Math.min(1, mx / Math.max(img.width, img.height)), c = document.createElement('canvas'), x = c.getContext('2d');
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-      const d = c.toDataURL('image/jpeg', q); if (d.length < 250000) return cb(d);
+      const d = c.toDataURL('image/jpeg', q); if (d.length < 150000) return cb(d);
     }
     cb(null);
   };
@@ -974,8 +980,37 @@ $('#admdel').onclick = async () => {
   toast('حساب حذف شد.'); $('#admd').hidden = true; admLoad();
 };
 
+$('#slite').checked = CFG.lite; $('#slite').onchange = () => { CFG.lite = $('#slite').checked; saveCfg(); capSenders(); };
+const CAP = { cam: 500000, scr: [2500000, 4000000, 6000000], aud: 32000 };
+function capSenders() {
+  const n = Math.max(1, Object.keys(peers).length), k = Math.min(1, 3 / n) * (CFG.lite ? .5 : 1);
+  Object.values(peers).forEach(p => p.pc.getSenders().forEach(sn => {
+    const t = sn.track; if (!t) return;
+    const isScr = !!screen && screen.getTracks().includes(t);
+    const max = Math.round(t.kind === 'audio' ? (isScr ? 64000 : CAP.aud) : (isScr ? CAP.scr[CFG.sq || 0] : CAP.cam) * k);
+    try {
+      const prm = sn.getParameters(); if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
+      if (prm.encodings[0].maxBitrate === max) return;
+      prm.encodings[0].maxBitrate = max; sn.setParameters(prm).catch(() => {});
+    } catch {}
+  }));
+}
+setInterval(() => { if (cur) capSenders(); }, 5000);
+
+const _iv = new URLSearchParams(location.search).get('r');
+let pendingInv = _iv ? _iv.slice(0, 40) : null;
+if (_iv) history.replaceState(null, '', location.pathname);
+async function tryInvite() {
+  const n = pendingInv; if (!n) return; pendingInv = null;
+  $('#q').value = n; await findRoom();
+  const r = [...rooms, ...(found ? [found] : [])].find(x => x.name.toLowerCase() === n.toLowerCase());
+  if (r) join(r); else toast('اتاق «' + n + '» پیدا نشد؛ شاید پاک شده باشد.');
+}
+
 /* ---------- Boot ---------- */
-if (token && me) { $('#home').hidden = true; start(); } else { show('home'); setMode('login'); }
+if (token && me) { $('#home').hidden = true; start(); }
+else if (pendingInv) { toAuth('login'); $('#invb').textContent = 'برای ورود به اتاق «' + pendingInv + '» وارد شو یا حساب بساز.'; $('#invb').hidden = false; }
+else { show('home'); setMode('login'); }
 </script>
 </body>
 </html>
