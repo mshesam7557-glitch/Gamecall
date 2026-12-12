@@ -285,6 +285,9 @@ button{color:var(--tx)}
 .tile .av{box-shadow:0 0 0 4px #ffffff14,0 10px 30px #0006;transition:box-shadow .25s}
 .tile.talk .av{box-shadow:0 0 0 4px #3ddc9766,0 0 30px #3ddc9755}
 .nm{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #ffffff1a}
+.tile.hand{border-color:#ffcf6b;box-shadow:0 0 0 2px #ffcf6b66}
+.tile.hand::before{content:'✋';position:absolute;top:10px;left:50%;font-size:26px;z-index:4;animation:wave 1s ease-in-out infinite;transform:translateX(-50%)}
+@keyframes wave{0%,100%{transform:translateX(-50%) rotate(-14deg)}50%{transform:translateX(-50%) rotate(14deg)}}
 </style>
 </head>
 <body>
@@ -346,6 +349,8 @@ button{color:var(--tx)}
         <select id="rmx" title="حداکثر ظرفیت اتاق"><option value="2">ظرفیت: 2 نفر</option><option value="3">ظرفیت: 3 نفر</option><option value="4">ظرفیت: 4 نفر</option><option value="5">ظرفیت: 5 نفر</option><option value="6" selected>ظرفیت: 6 نفر</option><option value="7">ظرفیت: 7 نفر</option><option value="8">ظرفیت: 8 نفر</option><option value="9">ظرفیت: 9 نفر</option><option value="10">ظرفیت: 10 نفر</option></select>
         <button id="mk">ساخت اتاق</button>
       </div>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="rcls"><span>حالت کلاس <small style="display:block;color:var(--mut);font-size:12px">شرکت‌کنندگان بی‌صدا وارد می‌شوند (خودشان می‌توانند میکروفون را روشن کنند). مناسب کلاس درس و سخنرانی.</small></span></label>
+      <small id="caphint" class="mut" hidden style="display:block;margin-top:10px">اتاق‌های بزرگ‌تر از ۱۰ نفر برای گفتگوی صوتی مناسب‌اند؛ بهتر است دوربین و اشتراک صفحه خاموش بماند.</small>
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="rhid"><span>اتاق شخصی <small style="display:block;color:var(--mut);font-size:12px">در لیست نمایش داده نمی‌شود و فقط با جستجوی دقیق اسمش پیدا می‌شود.</small></span></label>
     </div>
     <div class="card" style="max-width:none">
@@ -359,7 +364,7 @@ button{color:var(--tx)}
 <div id="room" hidden>
   <div class="rbar">
     <div><b id="rt"></b> <span class="mut" id="rc"></span></div>
-    <div class="pill"><button class="ghost" id="rcopy">🔗 کپی لینک دعوت</button><button class="danger" id="del" hidden>حذف اتاق</button></div>
+    <div class="pill"><button class="ghost" id="hlist" hidden>✋ دست‌های بلند (<b id="hcnt">0</b>)</button><button class="ghost" id="rcopy">🔗 کپی لینک دعوت</button><button class="danger" id="del" hidden>حذف اتاق</button></div>
   </div>
   <div class="main"><div class="grid" id="grid"></div>
   <aside id="chat"><div class="chead"><div class="ch1"><span>چت اتاق</span><button class="ghost x" id="cx" title="بستن چت">✕</button></div><small>⚠️ پیام‌ها بعد از ۱۵ دقیقه خودکار پاک می‌شوند.</small></div><div id="msgs"></div><div class="cin"><button class="ghost" id="cimg" title="ارسال عکس">🖼️</button><input type="file" id="cfile" accept="image/*" hidden><input id="ci" placeholder="پیام..." maxlength="500"><button id="cs">ارسال</button></div></aside></div>
@@ -368,6 +373,7 @@ button{color:var(--tx)}
     <button id="bd"><i>🎧</i><span>گوش‌دادن</span></button>
     <button id="bc"><i>📷</i><span>دوربین</span></button>
     <button id="bs"><i>🖥️</i><span>اشتراک صفحه</span></button>
+    <button id="bh"><i>✋</i><span>دست</span></button>
     <button id="bch"><i>💬</i><span>چت</span></button>
     <button class="gearbtn"><i>⚙️</i><span>تنظیمات</span></button>
     <button id="bl" class="danger"><i>📞</i><span>خروج</span></button>
@@ -403,6 +409,8 @@ button{color:var(--tx)}
       <div class="row-s"><div class="rl"><span>رمز اتاق</span></div>
         <div class="pw"><input id="rpw" type="password" placeholder="بدون رمز" autocomplete="off"><button class="ghost" id="rpe" title="نمایش یا پنهان‌کردن رمز">👁️</button></div>
         <button class="ghost" id="rps">ذخیره‌ی رمز</button><small>برای برداشتن رمز، کادر را خالی کن و ذخیره بزن.</small></div>
+      <label class="sw"><span><b>حالت کلاس</b><small>کسانی که از این به بعد وارد می‌شوند بی‌صدا هستند.</small></span><input type="checkbox" id="rcls2"></label>
+      <button class="ghost" id="rmute">🔇 بی‌صدا کردن همه</button>
       <label class="sw"><span><b>ارسال عکس در چت</b><small>اگر خاموش باشد، هیچ‌کس نمی‌تواند عکس بفرستد.</small></span><input type="checkbox" id="rimg"></label>
       <div class="row-s"><div class="rl"><span>اخراج‌شده‌ها</span></div><div id="bans" class="stack"></div><small>اخراج‌شده‌ها نمی‌توانند برگردند، مگر اینکه مسدودیتشان را برداری یا درخواست «ورود با اجازه»‌شان را قبول کنی.</small></div>
     </section>
@@ -429,11 +437,13 @@ button{color:var(--tx)}
         <small>این رمز فقط همین یک بار نمایش داده می‌شود. آن را به صاحب حساب بده تا بعد از ورود از «حساب من» عوضش کند.</small></div>
       <button id="admreset" class="ghost">🔑 ساخت رمز موقت جدید</button>
       <button id="admrole" class="ghost" hidden></button>
+      <button id="admbig" class="ghost" hidden></button>
       <button id="admdel" class="danger" hidden>🗑️ حذف حساب</button>
     </section>
   </div>
 </div></div>
 <div id="dlg" class="modal" hidden><div class="card stack"><div id="dt"></div><input id="di" hidden><div class="rowb"><button id="dok">تأیید</button><button class="ghost" id="dno">انصراف</button></div></div></div>
+<div id="hm" class="modal" hidden><div class="card stack"><div class="top"><h2 style="margin:0">✋ دست‌های بلند</h2><button class="ghost x" id="hx">✕</button></div><div id="hbox" class="stack"></div></div></div>
 <div id="toast" hidden></div>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -443,7 +453,7 @@ const ST = () => localStorage.gt ? localStorage : sessionStorage;
 let myAvatar = '', token = localStorage.gt || sessionStorage.gt, me = localStorage.gu || sessionStorage.gu, socket, mode = 'login', rooms = [], cur = null,
     peers = {}, local = new MediaStream(), screen = null, ICE = [], tiles = {}, audioCtxs = [];
 
-let micState = {}, scrIds = {}, myRole = 'user';
+let micState = {}, scrIds = {}, myRole = 'user', myBig = false, hands = {};
 const show = n => {
   ['home','auth','lobby','room'].forEach(x => $('#'+x).hidden = x !== n);
   document.body.classList.toggle('inroom', n === 'room'); $('#set').hidden = true;
@@ -489,7 +499,7 @@ async function start() {
   try {
     const r = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
     if (r.status === 401) return logout();
-    const mj = await r.json(); myAvatar = mj.avatar || ''; myRole = mj.role || 'user';
+    const mj = await r.json(); myAvatar = mj.avatar || ''; myRole = mj.role || 'user'; myBig = !!mj.big;
   } catch {}
   socket = io({ auth: { token } });
   socket.on('connect_error', e => { if (e.message === 'auth') logout(); });
@@ -509,8 +519,12 @@ async function start() {
   socket.on('signal', onSignal);
   socket.on('room-deleted', d => { toast(d && d.by ? 'این اتاق توسط ' + d.by + ' حذف شد.' : 'صاحب اتاق، اتاق را حذف کرد.'); leaveLocal(); });
   socket.on('role', r => { myRole = r; $('#admbtn').hidden = r === 'user'; toast(r === 'admin' ? 'تو به ادمین ارتقا پیدا کردی.' : 'دسترسی ادمین تو برداشته شد.'); draw(); });
+  socket.on('perm', d => { myBig = !!d.big; fillCap(); toast(d.big ? 'سازنده به تو اجازه داد اتاق تا ۳۵ نفره بسازی.' : 'اجازه‌ی ساخت اتاق بزرگ از تو برداشته شد.'); });
+  socket.on('force-mute', () => { const t = local.getAudioTracks()[0]; if (t && t.enabled) { t.enabled = false; syncUI(); sendState(); syncMicSenders(); toast('صاحب اتاق همه را بی‌صدا کرد.'); } });
+  socket.on('hand', ({ id, on, t }) => { hands[id] = on ? t : 0; if (on && cur && cur.owner === me && id !== socket.id) sfx('msg'); renderHands(); });
+  socket.on('hand-ok', () => { sfx('yes'); toast('✋ صاحب اتاق به تو اجازه‌ی صحبت داد؛ میکروفونت را روشن کن.'); });
   socket.on('acct-deleted', () => { toast('حساب تو توسط سازنده حذف شد.'); logout(); });
-  renderMe(); $('#admbtn').hidden = myRole === 'user'; show('lobby');
+  renderMe(); fillCap(); $('#admbtn').hidden = myRole === 'user'; show('lobby');
 }
 function draw() {
   const q = $('#q').value.trim().toLowerCase();
@@ -528,7 +542,7 @@ function draw() {
     const tags = document.createElement('div'); tags.className = 'tags';
     const tg = (t, c) => { const x = document.createElement('span'); x.className = 'tag ' + (c || ''); x.textContent = t; tags.append(x); };
     tg('👥 ' + r.count + '/' + mx, full ? 'red' : 'green'); tg('👑 ' + r.owner);
-    if (r.locked) tg('🔒 رمزدار'); if (r.hidden) tg('🙈 شخصی'); if (r.ask) tg('🔔 با اجازه');
+    if (r.locked) tg('🔒 رمزدار'); if (r.hidden) tg('🙈 شخصی'); if (r.ask) tg('🔔 با اجازه'); if (r.cls) tg('🎓 کلاس');
     info.append(b, tags);
     const bt = document.createElement('div'); bt.className = 'pill';
     const j = document.createElement('button'); j.textContent = full ? 'پر است' : 'ورود'; j.disabled = full && r.owner !== me; j.onclick = () => join(r); bt.append(j);
@@ -542,9 +556,9 @@ function draw() {
 $('#q').oninput = () => { draw(); clearTimeout(ft); ft = setTimeout(findRoom, 300); };
 $('#mk').onclick = async () => {
   const name = $('#rn').value, password = $('#rp').value;
-  const r = await emit('create', { name, password, max: +$('#rmx').value, hidden: $('#rhid').checked });
+  const r = await emit('create', { name, password, max: +$('#rmx').value, hidden: $('#rhid').checked, cls: $('#rcls').checked });
   if (r.error) return toast(r.error);
-  $('#rn').value = $('#rp').value = ''; $('#rhid').checked = false;
+  $('#rn').value = $('#rp').value = ''; $('#rhid').checked = false; $('#rcls').checked = false;
   join({ id: r.id, name, owner: me }, password);
 };
 
@@ -561,11 +575,13 @@ async function join(r, pw, force) {
   const res = await emit('join', { id: r.id, password: pw, force: !!force });
   if (res.error) return toast(res.error);
   cur = { id: r.id, owner: res.owner, ask: res.ask, images: res.images !== false }; $('#cimg').hidden = !cur.images;
+  hands = {};
+  { const m0 = local.getAudioTracks()[0]; if (res.cls && res.owner !== me && m0) m0.enabled = false; }
   $('#rt').textContent = res.name; $('#del').hidden = !(res.owner === me || myRole !== 'user');
   show('room'); $('#grid').innerHTML = ''; tiles = {}; (res.msgs || []).forEach(addMsg); unread = 0; chBtn(); $('#chat').classList.toggle('hide', innerWidth <= 800); setCtlH();
   mkTile('me', me + ' (تو)', myAvatar, true, myRole === 'creator'); setStreams('me', local, null);
-  res.peers.forEach(p => { micState[p.id] = p.mic !== false; scrIds[p.id] = p.scr || null; getPeer(p.id, p.name, p.avatar, p.creator); });
-  syncUI(); sendState();
+  res.peers.forEach(p => { micState[p.id] = p.mic !== false; scrIds[p.id] = p.scr || null; hands[p.id] = p.hand || 0; getPeer(p.id, p.name, p.avatar, p.creator); });
+  syncUI(); sendState(); renderHands();
 }
 function syncUI() {
   if (!$('#set').hidden) buildPV();
@@ -626,6 +642,7 @@ function updTile(pid) {
   const cam = live(t.streams.cam), scr = live(t.streams.scr);
   const c = t.el.classList;
   c.toggle('mscr', scr); c.toggle('mcam', !scr && cam); c.toggle('pip', scr && cam); c.toggle('novid', !scr && !cam);
+  c.toggle('hand', !!hands[pid === 'me' ? (socket && socket.id) : pid]);
   t.av.hidden = scr || cam;
   const vs = t.vc.style;
   if (scr && cam) {
@@ -678,7 +695,8 @@ function getPeer(id, name, avatar, creator) {
   const pc = new RTCPeerConnection({ iceServers: ICE });
   const p = peers[id] = { pc, name, avatar, making: false, ignore: false, polite: socket.id < id, all: new Map() };
   mkTile(id, name, avatar, false, creator);
-  local.getTracks().forEach(t => pc.addTrack(t, local));
+  local.getTracks().forEach(t => { const sn = pc.addTrack(t, local); if (t.kind === 'audio') p.micSender = sn; });
+  syncMicSenders();
   if (screen) screen.getTracks().forEach(t => pc.addTrack(t, screen));
   pc.onicecandidate = e => e.candidate && socket.emit('signal', { to: id, data: { candidate: e.candidate } });
   pc.onnegotiationneeded = async () => {
@@ -712,14 +730,15 @@ async function onSignal({ from, data }) {
 }
 function closePeer(id) {
   const p = peers[id]; if (!p) return;
-  p.pc.close(); dropTile(id); delete peers[id]; delete micState[id]; delete scrIds[id]; syncUI();
+  p.pc.close(); dropTile(id); delete peers[id]; delete micState[id]; delete scrIds[id]; delete hands[id]; syncUI(); renderHands();
 }
 function addToAll(track, stream) { Object.values(peers).forEach(p => p.pc.addTrack(track, stream)); }
 function removeFromAll(track) { Object.values(peers).forEach(p => { const s = p.pc.getSenders().find(x => x.track === track); if (s) p.pc.removeTrack(s); }); }
 
 /* ---------- Controls ---------- */
 function sendState() { if (!cur) return; const t = local.getAudioTracks()[0]; socket.emit('state', { mic: !!(t && t.enabled), scr: screen ? screen.id : null }); }
-$('#bm').onclick = () => { const t = local.getAudioTracks()[0]; if (t) t.enabled = !t.enabled; else toast('میکروفون در دسترس نیست.'); syncUI(); sendState(); sfx(t && t.enabled ? 'unmute' : 'mute'); };
+$('#bm').onclick = () => { const t = local.getAudioTracks()[0]; if (t) t.enabled = !t.enabled; else toast('میکروفون در دسترس نیست.'); if (t && t.enabled) lowerHand();
+  syncUI(); sendState(); syncMicSenders(); sfx(t && t.enabled ? 'unmute' : 'mute'); };
 $('#bc').onclick = async () => {
   const old = local.getVideoTracks()[0];
   if (old) { removeFromAll(old); local.removeTrack(old); old.stop(); }
@@ -938,7 +957,7 @@ $('#back').onclick = () => show('home');
 
 async function loadRset() {
   const r = await emit('room-get'); if (r.error) return;
-  $('#rpw').value = r.pass; $('#rpw').type = 'password'; $('#rimg').checked = r.images;
+  $('#rpw').value = r.pass; $('#rpw').type = 'password'; $('#rimg').checked = r.images; $('#rcls2').checked = !!r.cls;
   const box = $('#bans'); box.innerHTML = '';
   r.banned.forEach(u => {
     const d = document.createElement('div'), n = document.createElement('span'), b = document.createElement('button');
@@ -951,6 +970,8 @@ async function loadRset() {
 $('#rpe').onclick = () => { const i = $('#rpw'); i.type = i.type === 'password' ? 'text' : 'password'; };
 $('#rps').onclick = async () => { const r = await emit('room-set', { pass: $('#rpw').value }); toast(r.error || ($('#rpw').value ? 'رمز اتاق ذخیره شد.' : 'رمز اتاق برداشته شد.')); };
 $('#rimg').onchange = () => emit('room-set', { images: $('#rimg').checked });
+$('#rcls2').onchange = () => emit('room-set', { cls: $('#rcls2').checked });
+$('#rmute').onclick = () => { socket.emit('mute-all'); toast('همه‌ی شرکت‌کنندگان بی‌صدا شدند.'); };
 function shrink(file, cb) {
   const img = new Image();
   img.onload = () => {
@@ -994,7 +1015,7 @@ async function admLoad(more) {
   const box = $('#admlist'), old = $('#admmore'); if (old) old.remove(); if (!more) box.innerHTML = '';
   r.users.forEach(u => {
     const d = document.createElement('div'), a = document.createElement('span'), n = document.createElement('b'), t = document.createElement('span');
-    d.className = 'urow'; a.className = 'sav'; setAv(a, u.name, u.avatar); n.textContent = u.name; t.className = 'tag'; t.textContent = roleName(u.role);
+    d.className = 'urow'; a.className = 'sav'; setAv(a, u.name, u.avatar); n.textContent = u.name; t.className = 'tag'; t.textContent = roleName(u.role) + (u.big ? ' · اتاق بزرگ' : '');
     d.append(a, n, t); d.onclick = () => admPick(u); box.append(d);
   });
   admN += r.users.length;
@@ -1009,6 +1030,7 @@ function admPick(u) {
   $('#admreset').hidden = !(u.role !== 'creator' && (cr || u.role === 'user'));
   $('#admrole').hidden = !(cr && u.role !== 'creator'); $('#admrole').textContent = u.role === 'admin' ? '⬇️ برداشتن ادمینی' : '⬆️ ادمین‌کردن';
   $('#admdel').hidden = !(cr && u.role !== 'creator');
+  $('#admbig').hidden = !(cr && u.role !== 'creator'); $('#admbig').textContent = u.big ? '🚫 برداشتن اجازه‌ی اتاق ۳۵ نفره' : '✅ اجازه‌ی ساخت اتاق ۳۵ نفره';
   $('#admd').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 $('#admbtn').onclick = () => { $('#admm').hidden = false; $('#admd').hidden = true; admLoad(); };
@@ -1026,6 +1048,10 @@ $('#admrole').onclick = async () => {
   const r = await aapi('/api/admin/role', { username: admSel.name, admin: admSel.role !== 'admin' }); if (!r.ok) return toast(r.error || 'خطا');
   toast('انجام شد.'); $('#admd').hidden = true; admLoad();
 };
+$('#admbig').onclick = async () => {
+  const r = await aapi('/api/admin/big', { username: admSel.name, big: !admSel.big }); if (!r.ok) return toast(r.error || 'خطا');
+  toast('انجام شد.'); $('#admd').hidden = true; admLoad();
+};
 $('#admdel').onclick = async () => {
   if (!(await dialog('حساب «' + admSel.name + '» برای همیشه حذف شود؟ اتاق‌هایش هم پاک می‌شود.', { ok: 'حذف حساب' }))) return;
   const r = await aapi('/api/admin/delete', { username: admSel.name }); if (!r.ok) return toast(r.error || 'خطا');
@@ -1039,7 +1065,7 @@ function capSenders() {
   Object.values(peers).forEach(p => p.pc.getSenders().forEach(sn => {
     const t = sn.track; if (!t) return;
     const isScr = !!screen && screen.getTracks().includes(t);
-    const max = Math.round(t.kind === 'audio' ? (isScr ? 64000 : CAP.aud) : (isScr ? CAP.scr[CFG.sq || 0] : CAP.cam) * k);
+    const max = Math.round(t.kind === 'audio' ? (isScr ? 64000 : (n > 15 ? 24000 : CAP.aud)) : (isScr ? CAP.scr[CFG.sq || 0] : CAP.cam) * k);
     try {
       const prm = sn.getParameters(); if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
       if (prm.encodings[0].maxBitrate === max) return;
@@ -1064,6 +1090,43 @@ async function tryInvite() {
   const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); o.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll('#home .fc, #home .st, #home details, #home .sec-t').forEach(el => { el.classList.add('rv'); o.observe(el); });
 })();
+
+function fillCap() {
+  const sel = $('#rmx'), top = (myBig || myRole === 'creator') ? 35 : 10, keep = Math.min(+sel.value || 6, top);
+  sel.innerHTML = '';
+  for (let i = 2; i <= top; i++) { const o = document.createElement('option'); o.value = i; o.textContent = 'ظرفیت: ' + i + ' نفر'; sel.append(o); }
+  sel.value = keep; $('#caphint').hidden = keep <= 10;
+}
+$('#rmx').addEventListener('change', () => { $('#caphint').hidden = +$('#rmx').value <= 10; });
+
+function syncMicSenders() {
+  const mt = local.getAudioTracks()[0], on = !!(mt && mt.enabled);
+  Object.values(peers).forEach(p => { if (p.micSender) p.micSender.replaceTrack(on ? mt : null).catch(() => {}); });
+}
+
+function lowerHand() { if (socket && socket.id && hands[socket.id]) socket.emit('hand', false); }
+function renderHands() {
+  for (const k in tiles) updTile(k);
+  const list = Object.entries(hands).filter(([, t]) => t).sort((a, b) => a[1] - b[1]);
+  $('#bh').className = socket && hands[socket.id] ? 'on' : '';
+  $('#hlist').hidden = !(cur && cur.owner === me && list.length); $('#hcnt').textContent = list.length;
+  if (!$('#hm').hidden) buildHands(list);
+}
+function buildHands(list) {
+  const box = $('#hbox'); box.innerHTML = '';
+  list.forEach(([id]) => {
+    const nm = id === socket.id ? me : (peers[id] ? peers[id].name : '...');
+    const d = document.createElement('div'), n = document.createElement('b'), ok = document.createElement('button'), no = document.createElement('button');
+    d.className = 'urow'; d.style.cursor = 'default'; n.textContent = '✋ ' + nm; ok.textContent = '✅ نوبت'; no.className = 'ghost'; no.textContent = '✖';
+    ok.onclick = () => socket.emit('hand-act', { sid: id, act: 'ok' }); no.onclick = () => socket.emit('hand-act', { sid: id, act: 'down' });
+    d.append(n, ok, no); box.append(d);
+  });
+  if (!list.length) box.textContent = 'کسی دست بلند نکرده است.';
+}
+$('#bh').onclick = () => { if (!socket) return; socket.emit('hand', !hands[socket.id]); };
+$('#hlist').onclick = () => { $('#hm').hidden = false; renderHands(); };
+$('#hx').onclick = () => $('#hm').hidden = true;
+$('#hm').onclick = e => { if (e.target.id === 'hm') e.target.hidden = true; };
 
 /* ---------- Boot ---------- */
 if (token && me) { $('#home').hidden = true; start(); }
