@@ -241,6 +241,10 @@ button{color:var(--tx)}
 .sav.big{width:56px;height:56px;font-size:22px}
 .rowb{display:flex;gap:10px}.rowb button{flex:1}
 #dlg{z-index:20}
+#admm .sheet{width:100%;max-width:460px;max-height:90dvh;padding:0;display:flex;flex-direction:column;overflow:hidden}
+#admm .sbody{min-height:0}
+#admlist{max-height:38dvh;overflow-y:auto;padding-inline-end:4px}
+.room .pill{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -470,7 +474,8 @@ function draw() {
     if (r.locked) tg('🔒 رمزدار'); if (r.hidden) tg('🙈 شخصی'); if (r.ask) tg('🔔 با اجازه');
     info.append(b, tags);
     const bt = document.createElement('div'); bt.className = 'pill';
-    const j = document.createElement('button'); j.textContent = full ? 'پر است' : 'ورود'; j.disabled = full && r.owner !== me && myRole !== 'creator'; j.onclick = () => join(r); bt.append(j);
+    const j = document.createElement('button'); j.textContent = full ? 'پر است' : 'ورود'; j.disabled = full && r.owner !== me; j.onclick = () => join(r); bt.append(j);
+    if (myRole === 'creator') { const f = document.createElement('button'); f.className = 'ghost'; f.textContent = '🛡️ ورود اجباری'; f.title = 'ورود بدون رمز و اجازه، بدون توجه به مسدودی و ظرفیت'; f.onclick = () => join(r, undefined, true); bt.append(f); }
     if (myRole !== 'user') { const x = document.createElement('button'); x.className = 'danger'; x.textContent = '🗑️'; x.title = 'حذف اتاق'; x.onclick = async () => { if (await dialog('اتاق «' + r.name + '» برای همه حذف شود؟', { ok: 'حذف' })) emit('delete', r.id); }; bt.append(x); }
     if (r.ask) { const k = document.createElement('button'); k.className = 'ghost'; k.textContent = 'ورود با اجازه';
       k.onclick = async () => { const x = await emit('knock', r.id); toast(x.error || 'درخواست برای صاحب اتاق ارسال شد؛ منتظر پاسخ بمان.'); }; bt.append(k); }
@@ -487,8 +492,8 @@ $('#mk').onclick = async () => {
 };
 
 /* ---------- Room ---------- */
-async function join(r, pw) {
-  if (r.locked && r.owner !== me && myRole !== 'creator' && pw === undefined) { pw = await dialog('رمز اتاق را وارد کن', { input: true, type: 'password', ok: 'ورود' }); if (pw === null) return; }
+async function join(r, pw, force) {
+  if (r.locked && r.owner !== me && !force && pw === undefined) { pw = await dialog('رمز اتاق را وارد کن', { input: true, type: 'password', ok: 'ورود' }); if (pw === null) return; }
   if (local.getAudioTracks().length && localRaw !== CFG.raw) local.getAudioTracks().forEach(t => { t.stop(); local.removeTrack(t); });
   if (!local.getAudioTracks().length) {
     try {
@@ -496,7 +501,7 @@ async function join(r, pw) {
       a.getAudioTracks().forEach(t => local.addTrack(t)); localRaw = CFG.raw;
     } catch { toast('به میکروفون دسترسی نداری؛ فقط می‌توانی گوش بدهی.'); }
   }
-  const res = await emit('join', { id: r.id, password: pw });
+  const res = await emit('join', { id: r.id, password: pw, force: !!force });
   if (res.error) return toast(res.error);
   cur = { id: r.id, owner: res.owner, ask: res.ask, images: res.images !== false }; $('#cimg').hidden = !cur.images;
   $('#rt').textContent = res.name; $('#del').hidden = !(res.owner === me || myRole !== 'user');
@@ -923,15 +928,21 @@ function dialog(text, o = {}) {
 const aapi = (url, body) => fetch(url, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined }).then(async r => ({ ok: r.ok, ...(await r.json().catch(() => ({}))) }));
 let admSel = null, admT;
 const roleName = r => r === 'creator' ? 'سازنده' : r === 'admin' ? 'ادمین' : 'کاربر';
-async function admLoad() {
-  const r = await aapi('/api/admin/users?q=' + encodeURIComponent($('#admq').value.trim())); if (!r.ok) return toast(r.error || 'خطا');
+let admN = 0;
+async function admLoad(more) {
+  if (!more) admN = 0;
+  const r = await aapi('/api/admin/users?o=' + admN + '&q=' + encodeURIComponent($('#admq').value.trim())); if (!r.ok) return toast(r.error || 'خطا');
   $('#admsub').textContent = r.total + ' حساب';
-  const box = $('#admlist'); box.innerHTML = '';
+  const box = $('#admlist'), old = $('#admmore'); if (old) old.remove(); if (!more) box.innerHTML = '';
   r.users.forEach(u => {
     const d = document.createElement('div'), a = document.createElement('span'), n = document.createElement('b'), t = document.createElement('span');
     d.className = 'urow'; a.className = 'sav'; setAv(a, u.name, u.avatar); n.textContent = u.name; t.className = 'tag'; t.textContent = roleName(u.role);
     d.append(a, n, t); d.onclick = () => admPick(u); box.append(d);
   });
+  admN += r.users.length;
+  if (admN < r.total) {
+    const b = document.createElement('button'); b.id = 'admmore'; b.className = 'ghost'; b.textContent = 'نمایش بیشتر (' + (r.total - admN) + ' حساب دیگر)'; b.onclick = () => admLoad(true); box.append(b);
+  }
 }
 function admPick(u) {
   admSel = u; $('#admd').hidden = false; $('#admpwbox').hidden = true;
