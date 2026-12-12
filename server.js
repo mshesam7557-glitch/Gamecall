@@ -78,7 +78,7 @@ const dbDo = async (q, p) => { if (pool) await pool.query(q, p); else save(); };
 app.get('/api/admin/users', adminReq, (req, res) => {
   const q = String(req.query.q || '').trim().toLowerCase();
   const all = Object.entries(users).filter(([, u]) => !q || u.name.toLowerCase().includes(q)).sort((a, b) => a[1].name.localeCompare(b[1].name));
-  res.json({ total: all.length, users: all.slice(0, 60).map(([k, u]) => ({ name: u.name, avatar: u.avatar || '', role: roleOf(k) })) });
+  res.json({ total: all.length, users: all.slice(Math.max(0, +req.query.o || 0), Math.max(0, +req.query.o || 0) + 60).map(([k, u]) => ({ name: u.name, avatar: u.avatar || '', role: roleOf(k) })) });
 });
 
 app.post('/api/admin/reset', adminReq, async (req, res) => {
@@ -181,13 +181,14 @@ io.on('connection', s => {
     push(); ack({ ok: true, id });
   });
 
-  s.on('join', ({ id, password }, ack) => {
+  s.on('join', ({ id, password, force }, ack) => {
+    const god = !!force && isCreatorName(s.user);
     const r = rooms.get(id);
     if (!r) return ack({ error: 'این اتاق دیگر وجود ندارد.' });
-    if (!isCreatorName(s.user) && r.banned && r.banned.has(s.user)) return ack({ error: 'تو از این اتاق اخراج شده‌ای.' });
+    if (!god && r.banned && r.banned.has(s.user)) return ack({ error: 'تو از این اتاق اخراج شده‌ای.' });
     const knocked = !!(r.allowed && r.allowed.delete(s.id));
-    if (r.hash && r.owner !== s.user && !isCreatorName(s.user) && !knocked && !bcrypt.compareSync(String(password || ''), r.hash)) return ack({ error: 'رمز اتاق اشتباه است.' });
-    if (r.members.size >= r.max && !r.members.has(s.id) && !isCreatorName(s.user)) return ack({ error: 'ظرفیت اتاق پر است.' });
+    if (r.hash && r.owner !== s.user && !god && !knocked && !bcrypt.compareSync(String(password || ''), r.hash)) return ack({ error: 'رمز اتاق اشتباه است.' });
+    if (r.members.size >= r.max && !r.members.has(s.id) && !god) return ack({ error: 'ظرفیت اتاق پر است.' });
     if (s.roomId) leave();
     const av = n => (users[n.toLowerCase()] || {}).avatar || '';
     const peers = [...r.members].map(([sid, name]) => ({ id: sid, name, avatar: av(name), creator: isCreatorName(name), mic: (io.sockets.sockets.get(sid) || {}).mic !== false, scr: (io.sockets.sockets.get(sid) || {}).scr || null }));
