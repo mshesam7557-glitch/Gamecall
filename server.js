@@ -17,8 +17,7 @@ async function init() {
   await pool.query('create table if not exists users(key text primary key, name text not null, hash text not null)');
   await pool.query('alter table users add column if not exists avatar text');
   await pool.query('alter table users add column if not exists admin boolean default false');
-  await pool.query('alter table users add column if not exists big boolean default false');
-  (await pool.query('select key,name,hash,avatar,admin,big from users')).rows.forEach(r => users[r.key] = { name: r.name, hash: r.hash, avatar: r.avatar || '', admin: !!r.admin, big: !!r.big });
+  (await pool.query('select key,name,hash,avatar,admin from users')).rows.forEach(r => users[r.key] = { name: r.name, hash: r.hash, avatar: r.avatar || '', admin: !!r.admin });
   console.log('loaded ' + Object.keys(users).length + ' users from database');
 }
 
@@ -36,7 +35,7 @@ const authReq = (req, res, next) => {
     req.key = u.toLowerCase(); req.rec = rec; next();
   } catch { res.status(401).json({ error: 'auth' }); }
 };
-app.get('/api/me', authReq, (req, res) => res.json({ username: req.rec.name, avatar: req.rec.avatar || '', role: roleOf(req.key), big: !!req.rec.big || req.key === CREATOR }));
+app.get('/api/me', authReq, (req, res) => res.json({ username: req.rec.name, avatar: req.rec.avatar || '', role: roleOf(req.key) }));
 
 app.post('/api/profile', authReq, async (req, res) => {
   const { currentPassword, newUsername, newPassword, avatar } = req.body || {};
@@ -65,7 +64,7 @@ app.post('/api/profile', authReq, async (req, res) => {
   try {
     if (pool) await pool.query('update users set key=$1,name=$2,hash=$3,avatar=$4 where key=$5', [nk, name, hash, av, key]);
     if (nk !== key) delete users[key];
-    users[nk] = { name, hash, avatar: av, admin: !!rec.admin, big: !!rec.big }; if (!pool) save();
+    users[nk] = { name, hash, avatar: av, admin: !!rec.admin }; if (!pool) save();
     if (name !== rec.name) { rooms.forEach(r => { if (r.owner === rec.name) r.owner = name; }); push(); }
     res.json({ token: jwt.sign({ u: name }, SECRET, { expiresIn: '30d' }), username: name, avatar: av });
   } catch (e) { console.error(e); res.status(500).json({ error: 'خطای سرور، دوباره تلاش کن.' }); }
@@ -80,7 +79,7 @@ const dbDo = async (q, p) => { if (pool) await pool.query(q, p); else save(); };
 app.get('/api/admin/users', adminReq, (req, res) => {
   const q = String(req.query.q || '').trim().toLowerCase();
   const all = Object.entries(users).filter(([, u]) => !q || u.name.toLowerCase().includes(q)).sort((a, b) => a[1].name.localeCompare(b[1].name));
-  res.json({ total: all.length, users: all.slice(Math.max(0, +req.query.o || 0), Math.max(0, +req.query.o || 0) + 60).map(([k, u]) => ({ name: u.name, avatar: u.avatar || '', role: roleOf(k), big: !!u.big })) });
+  res.json({ total: all.length, users: all.slice(Math.max(0, +req.query.o || 0), Math.max(0, +req.query.o || 0) + 60).map(([k, u]) => ({ name: u.name, avatar: u.avatar || '', role: roleOf(k) })) });
 });
 
 app.post('/api/admin/reset', adminReq, async (req, res) => {
@@ -98,16 +97,6 @@ app.post('/api/admin/role', creatorReq, async (req, res) => {
   if (!t || tk === CREATOR) return res.status(400).json({ error: 'کاربر نامعتبر است.' });
   try { t.admin = !!req.body.admin; await dbDo('update users set admin=$1 where key=$2', [t.admin, tk]); for (const x of io.sockets.sockets.values()) if (x.user === t.name) x.emit('role', roleOf(tk)); push(); res.json({ ok: true, role: roleOf(tk) }); }
   catch (e) { console.error(e); res.status(500).json({ error: 'خطای سرور.' }); }
-});
-
-app.post('/api/admin/big', creatorReq, async (req, res) => {
-  const [tk, t] = target(req);
-  if (!t || tk === CREATOR) return res.status(400).json({ error: 'کاربر نامعتبر است.' });
-  try {
-    t.big = !!req.body.big; await dbDo('update users set big=$1 where key=$2', [t.big, tk]);
-    for (const x of io.sockets.sockets.values()) if (x.user === t.name) x.emit('perm', { big: t.big });
-    res.json({ ok: true });
-  } catch (e) { console.error(e); res.status(500).json({ error: 'خطای سرور.' }); }
 });
 
 app.post('/api/admin/delete', creatorReq, async (req, res) => {
@@ -161,7 +150,7 @@ app.get('/api/ice', (_, res) => {
 
 // ---- Rooms (in memory) ----
 const rooms = new Map();
-const pubRoom = r => ({ hidden: !!r.hidden, id: r.id, name: r.name, locked: !!r.hash, count: r.members.size, owner: r.owner, ask: !!r.ask, max: r.max, cls: !!r.cls });
+const pubRoom = r => ({ hidden: !!r.hidden, id: r.id, name: r.name, locked: !!r.hash, count: r.members.size, owner: r.owner, ask: !!r.ask, max: r.max });
 const pub = u => [...rooms.values()].filter(r => !r.hidden || r.owner === u || roleOf(String(u).toLowerCase()) !== 'user').map(pubRoom);
 const avOf = n => (users[String(n).toLowerCase()] || {}).avatar || '';
 const push = () => { for (const x of io.sockets.sockets.values()) if (!x.roomId) x.emit('rooms', pub(x.user)); };
@@ -184,13 +173,12 @@ io.on('connection', s => {
 
   s.on('rooms', (...a) => { const ack = a.find(x => typeof x === 'function'); if (ack) ack(pub(s.user)); });
 
-  s.on('create', ({ name, password, max, hidden, cls }, ack) => {
-    const ck = s.user.toLowerCase(), cap = (isCreatorName(s.user) || (users[ck] && users[ck].big)) ? 35 : 10;
+  s.on('create', ({ name, password, max, hidden }, ack) => {
     name = String(name || '').trim().slice(0, 30);
     if (name.length < 2) return ack({ error: 'نام اتاق باید حداقل ۲ حرف باشد.' });
     if ([...rooms.values()].some(r => r.name.toLowerCase() === name.toLowerCase())) return ack({ error: 'اتاق دیگری با این نام وجود دارد.' });
     const id = Math.random().toString(36).slice(2, 9);
-    rooms.set(id, { id, name, owner: s.user, hash: password ? bcrypt.hashSync(String(password), 8) : null, pass: password ? String(password) : '', members: new Map(), msgs: [], max: Math.min(cap, Math.max(2, parseInt(max) || 6)), hidden: !!hidden, cls: !!cls });
+    rooms.set(id, { id, name, owner: s.user, hash: password ? bcrypt.hashSync(String(password), 8) : null, pass: password ? String(password) : '', members: new Map(), msgs: [], max: Math.min(10, Math.max(2, parseInt(max) || 6)), hidden: !!hidden });
     push(); ack({ ok: true, id });
   });
 
@@ -204,10 +192,10 @@ io.on('connection', s => {
     if (r.members.size >= r.max && !r.members.has(s.id) && !god) return ack({ error: 'ظرفیت اتاق پر است.' });
     if (s.roomId) leave();
     const av = n => (users[n.toLowerCase()] || {}).avatar || '';
-    const peers = [...r.members].map(([sid, name]) => ({ id: sid, name, avatar: av(name), creator: isCreatorName(name), mic: (io.sockets.sockets.get(sid) || {}).mic !== false, scr: (io.sockets.sockets.get(sid) || {}).scr || null, hand: (io.sockets.sockets.get(sid) || {}).hand || 0 }));
-    r.members.set(s.id, s.user); s.roomId = id; s.mic = true; s.scr = null; s.hand = 0; s.join(id);
+    const peers = [...r.members].map(([sid, name]) => ({ id: sid, name, avatar: av(name), creator: isCreatorName(name), mic: (io.sockets.sockets.get(sid) || {}).mic !== false, scr: (io.sockets.sockets.get(sid) || {}).scr || null }));
+    r.members.set(s.id, s.user); s.roomId = id; s.mic = true; s.scr = null; s.join(id);
     s.to(id).emit('peer-joined', { id: s.id, name: s.user, avatar: av(s.user), creator: isCreatorName(s.user), mic: true });
-    push(); ack({ ok: true, name: r.name, owner: r.owner, peers, ask: !!r.ask, images: !r.noImg, cls: !!r.cls, msgs: r.msgs });
+    push(); ack({ ok: true, name: r.name, owner: r.owner, peers, ask: !!r.ask, images: !r.noImg, msgs: r.msgs });
   });
 
   s.on('signal', ({ to, data }) => io.to(to).emit('signal', { from: s.id, data }));
@@ -267,23 +255,14 @@ io.on('connection', s => {
   s.on('room-get', (...a) => {
     const ack = fnArg(a), r = ownRoom(s.roomId); if (!ack) return;
     if (!r) return ack({ error: 'فقط صاحب اتاق.' });
-    ack({ pass: r.pass || '', images: !r.noImg, cls: !!r.cls, banned: [...(r.banned || [])] });
+    ack({ pass: r.pass || '', images: !r.noImg, banned: [...(r.banned || [])] });
   });
   s.on('room-set', (d, ack) => {
     const r = ownRoom(s.roomId); if (!r || !d) return typeof ack === 'function' && ack({ error: 'فقط صاحب اتاق.' });
-    if (typeof d.cls === 'boolean') { r.cls = d.cls; push(); }
     if (typeof d.images === 'boolean') { r.noImg = !d.images; io.to(r.id).emit('room-cfg', { images: d.images }); }
     if (typeof d.pass === 'string') { const p = d.pass.slice(0, 64); r.pass = p; r.hash = p ? bcrypt.hashSync(p, 8) : null; push(); }
     if (typeof ack === 'function') ack({ ok: true });
   });
-  s.on('hand', on => { if (!s.roomId) return; s.hand = on ? Date.now() : 0; io.to(s.roomId).emit('hand', { id: s.id, on: !!on, t: s.hand }); });
-  s.on('hand-act', ({ sid, act } = {}) => {
-    const r = ownRoom(s.roomId), x = io.sockets.sockets.get(sid);
-    if (!r || !x || !r.members.has(sid)) return;
-    if (act === 'ok') x.emit('hand-ok');
-    else { x.hand = 0; io.to(r.id).emit('hand', { id: sid, on: false, t: 0 }); }
-  });
-  s.on('mute-all', () => { const r = ownRoom(s.roomId); if (r) s.to(r.id).emit('force-mute'); });
   s.on('unban', (u, ack) => { const r = ownRoom(s.roomId); if (r && r.banned) r.banned.delete(u); if (typeof ack === 'function') ack({ ok: true }); });
   s.on('leave', leave);
 
